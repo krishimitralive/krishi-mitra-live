@@ -1,7 +1,9 @@
 import json
 import os
+import time
 import urllib.request
 import urllib.parse
+import urllib.error
 from datetime import datetime, timezone, timedelta
 
 API_KEY = os.environ.get("DATA_GOV_API_KEY", "").strip()
@@ -19,24 +21,47 @@ def load_existing():
                 return json.load(f)
         except Exception:
             pass
-    return {"history": {}}
+    return {"history": {}, "records": []}
 
-def fetch_records(limit=1000, max_pages=5):
+def fetch_page(limit, offset):
+    params = urllib.parse.urlencode({
+        "api-key": API_KEY,
+        "format": "json",
+        "limit": limit,
+        "offset": offset
+    })
+    url = f"https://api.data.gov.in/resource/{RESOURCE_ID}?{params}"
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KrishiMitraLive/1.0",
+        "Accept": "application/json"
+    })
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt < 2:
+                wait = (attempt + 1) * 10
+                print(f"Rate limited (429). Waiting {wait}s before retry...")
+                time.sleep(wait)
+                continue
+            raise
+    return {"records": []}
+
+def fetch_records(limit=1000, max_pages=3):
     if not API_KEY:
         raise RuntimeError("DATA_GOV_API_KEY secret missing!")
     all_records = []
     for page in range(max_pages):
-        offset = page * limit
-        params = urllib.parse.urlencode({
-            "api-key": API_KEY,
-            "format": "json",
-            "limit": limit,
-            "offset": offset
-        })
-        url = f"https://api.data.gov.in/resource/{RESOURCE_ID}?{params}"
-        req = urllib.request.Request(url, headers={"User-Agent": "KrishiMitraLive/1.0"})
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        if page > 0:
+            time.sleep(3)
+        try:
+            data = fetch_page(limit, page * limit)
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and all_records:
+                print(f"Stopped at page {page} due to 429; keeping {len(all_records)} records.")
+                break
+            raise
         recs = data.get("records", [])
         if not recs:
             break
@@ -50,7 +75,6 @@ def main():
     history = existing.get("history", {})
     records = fetch_records()
 
-    # Keep 7-day rolling history per market + commodity
     for r in records:
         market = (r.get("market") or "").strip().lower()
         comm = (r.get("commodity") or "").strip().lower()
