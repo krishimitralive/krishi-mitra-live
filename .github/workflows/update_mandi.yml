@@ -1,0 +1,36 @@
+name: Update Live Mandi Prices
+
+on:
+  schedule:
+    - cron: '30 1 * * *'   # 7:00 AM IST
+    - cron: '30 7 * * *'   # 1:00 PM IST
+    - cron: '30 13 * * *'  # 7:00 PM IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-mandi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch live AGMARKNET data
+        env:
+          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
+        run: python fetch_mandi.py
+
+      - name: Commit and push live_mandi.json
+        run: |
+          git config user.name "Krishi Mitra Bot"
+          git config user.email "bot@krishimitralive.local"
+          git add live_mandi.json
+          git diff --staged --quiet || git commit -m "Auto update live mandi prices"
+          git push
