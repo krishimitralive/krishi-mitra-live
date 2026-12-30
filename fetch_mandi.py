@@ -4,104 +4,273 @@ import time
 import urllib.request
 import urllib.parse
 import urllib.error
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone, timedelta, date
 
 API_KEY = os.environ.get("DATA_GOV_API_KEY", "").strip()
 RESOURCE_ID = "9ef84268-d588-465a-a308-a864a43d0070"
 OUT_FILE = "live_mandi.json"
+MAX_AGE_DAYS = 14
+MAX_PER_STATE = 900
+
+# Priority farming states: Gujarat FIRST so Gujarat farmers always get complete live data!
+PRIORITY_STATES = [
+    "Gujarat",
+    "Maharashtra",
+    "Madhya Pradesh",
+    "Rajasthan",
+    "Uttar Pradesh",
+    "Punjab",
+    "Haryana",
+    "Karnataka",
+    "Andhra Pradesh",
+    "Telangana",
+    "Tamil Nadu",
+    "West Bengal",
+    "Bihar",
+    "NCT of Delhi",
+]
 
 IST = timezone(timedelta(hours=5, minutes=30))
 now_ist = datetime.now(IST)
+today_date = now_ist.date()
 today_str = now_ist.strftime("%Y-%m-%d")
+
 
 def load_existing():
     if os.path.exists(OUT_FILE):
         try:
             with open(OUT_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
+                data = json.load(f)
+                if isinstance(data, dict):
+                    return data
         except Exception:
             pass
     return {"history": {}, "records": []}
 
-def fetch_page(limit, offset):
-    params = urllib.parse.urlencode({
-        "api-key": API_KEY,
-        "format": "json",
-        "limit": limit,
-        "offset": offset
-    })
+
+def parse_price(val):
+    try:
+        return int(float(str(val or "0").replace(",", "").strip()))
+    except Exception:
+        return 0
+
+
+def parse_arrival_date(raw):
+    """Parse DD/MM/YYYY, DD-MM-YYYY, or YYYY-MM-DD into a date object (or None)."""
+    s = str(raw or "").strip()
+    if not s:
+        return None
+    for fmt in ("%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d", "%Y/%m/%d"):
+        try:
+            return datetime.strptime(s[:10], fmt).date()
+        except Exception:
+            continue
+    return None
+
+
+def fetch_json(params_dict):
+    params = urllib.parse.urlencode(params_dict)
     url = f"https://api.data.gov.in/resource/{RESOURCE_ID}?{params}"
-    req = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KrishiMitraLive/1.0",
-        "Accept": "application/json"
-    })
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KrishiMitraLive/2.1",
+            "Accept": "application/json",
+        },
+    )
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with urllib.request.urlopen(req, timeout=35) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code == 429 and attempt < 2:
-                wait = (attempt + 1) * 10
+                wait = (attempt + 1) * 12
                 print(f"Rate limited (429). Waiting {wait}s before retry...")
                 time.sleep(wait)
                 continue
             raise
     return {"records": []}
 
-def fetch_records(limit=1000, max_pages=3):
+
+def fetch_state_records(state_name, limit=1000):
+    data = fetch_json({
+        "api-key": API_KEY,
+        "format": "json",
+        "limit": limit,
+        "offset": 0,
+        "filters[state]": state_name,
+    })
+    recs = data.get("records", [])
+    return recs if isinstance(recs, list) else []
+
+
+def fetch_all_states():
     if not API_KEY:
         raise RuntimeError("DATA_GOV_API_KEY secret missing!")
+
     all_records = []
-    for page in range(max_pages):
-        if page > 0:
+    fetched_states = set()
+
+    for idx, st in enumerate(PRIORITY_STATES):
+        if idx > 0:
             time.sleep(3)
         try:
-            data = fetch_page(limit, page * limit)
+            recs = fetch_state_records(st, limit=1000)
+            if recs:
+                all_records.extend(recs)
+                fetched_states.add(st.lower())
+                print(f"[{st}] fetched {len(recs)} live records")
+            else:
+                print(f"[{st}] 0 records returned today")
         except urllib.error.HTTPError as e:
-            if e.code == 429 and all_records:
-                print(f"Stopped at page {page} due to 429; keeping {len(all_records)} records.")
-                break
-            raise
+            if e.code == 429:
+                print(f"[{st}] skipped after 429 rate-limit; keeping {len(all_records)} records so far")
+                time.sleep(8)
+                continue
+            print(f"[{st}] HTTP error {e.code}; continuing")
+        except Exception as exc:
+            print(f"[{st}] fetch error: {exc}; continuing")
+
+    if not all_records:
+        time.sleep(5)
+        data = fetch_json({
+            "api-key": API_KEY,
+            "format": "json",
+            "limit": 1000,
+            "offset": 0,
+        })
         recs = data.get("records", [])
-        if not recs:
-            break
-        all_records.extend(recs)
-        if len(recs) < limit:
-            break
-    return all_records
+        if isinstance(recs, list):
+            all_records.extend(recs)
+
+    return all_records, fetched_states
+
+
+def record_key(r):
+    st = str(r.get("state") or "").strip().lower()
+    mkt = str(r.get("market") or r.get("district") or "").strip().lower()
+    comm = str(r.get("commodity") or "").strip().lower()
+    if not st or not mkt or not comm:
+        return None
+    return (st, mkt, comm)
+
+
+def merge_records_keep_previous(existing_records, new_records):
+    """
+    Merge per (state, market, commodity):
+    - Keeps yesterday's/recent record WITH its exact arrival_date until today's fresh price arrives!
+    - Replaces immediately when a newer or same-date record arrives today.
+    - Drops records older than MAX_AGE_DAYS so file stays fresh & compact.
+    """
+    cutoff = today_date - timedelta(days=MAX_AGE_DAYS)
+    merged = {}
+
+    def ingest(rec_list, prefer_on_tie=False):
+        for r in rec_list:
+            if not isinstance(r, dict):
+                continue
+            if parse_price(r.get("modal_price")) <= 0:
+                continue
+            key = record_key(r)
+            if not key:
+                continue
+            dt = parse_arrival_date(r.get("arrival_date"))
+            if dt is not None and dt < cutoff:
+                continue
+            dt_ord = dt.toordinal() if dt is not None else 0
+            cur = merged.get(key)
+            if cur is None:
+                merged[key] = (dt_ord, r)
+            else:
+                cur_ord, _ = cur
+                if dt_ord > cur_ord or (prefer_on_tie and dt_ord >= cur_ord):
+                    merged[key] = (dt_ord, r)
+
+    ingest(existing_records or [], prefer_on_tie=False)
+    ingest(new_records or [], prefer_on_tie=True)
+
+    # Group by state, sort newest date first, cap per state to keep JSON fast
+    by_state = {}
+    for (st, _, _), (dt_ord, rec) in merged.items():
+        by_state.setdefault(st, []).append((dt_ord, rec))
+
+    final_records = []
+    priority_lower = [s.lower() for s in PRIORITY_STATES]
+    ordered_states = [s for s in priority_lower if s in by_state] + [
+        s for s in sorted(by_state.keys()) if s not in priority_lower
+    ]
+
+    for st in ordered_states:
+        items = by_state[st]
+        items.sort(key=lambda x: (x[0], parse_price(x[1].get("modal_price"))), reverse=True)
+        for _, rec in items[:MAX_PER_STATE]:
+            final_records.append(rec)
+
+    return final_records
+
+
+def update_history(history, key, modal, date_iso):
+    hist_list = history.get(key, [])
+    if not isinstance(hist_list, list):
+        hist_list = []
+    by_d = {}
+    for h in hist_list:
+        if isinstance(h, dict) and h.get("date") and parse_price(h.get("price")) > 0:
+            by_d[str(h["date"])] = parse_price(h["price"])
+    by_d[date_iso] = modal
+    sorted_dates = sorted(by_d.keys())[-7:]
+    history[key] = [{"date": d, "price": by_d[d]} for d in sorted_dates]
+
 
 def main():
     existing = load_existing()
     history = existing.get("history", {})
-    records = fetch_records()
+    if not isinstance(history, dict):
+        history = {}
 
+    new_records, fetched_states = fetch_all_states()
+
+    if not new_records and existing.get("records"):
+        print("No new records fetched today; preserving existing live_mandi.json")
+        return
+
+    # Record-level merge: yesterday's prices stay intact with their date until today's arrive!
+    records = merge_records_keep_previous(existing.get("records", []), new_records)
+
+    # Record real history using each record's ACTUAL arrival_date (never faking yesterday as today!)
+    state_best = {}
     for r in records:
-        market = (r.get("market") or "").strip().lower()
-        comm = (r.get("commodity") or "").strip().lower()
-        try:
-            modal = int(float(r.get("modal_price", 0)))
-        except Exception:
-            modal = 0
-        if not market or not comm or modal <= 0:
+        market = str(r.get("market") or "").strip().lower()
+        st_name = str(r.get("state") or "").strip().lower()
+        comm = str(r.get("commodity") or "").strip().lower()
+        modal = parse_price(r.get("modal_price"))
+        if not comm or modal <= 0:
             continue
-        key = f"{market}__{comm}"
-        hist_list = history.get(key, [])
-        hist_list = [h for h in hist_list if h.get("date") != today_str]
-        hist_list.append({"date": today_str, "price": modal})
-        history[key] = hist_list[-7:]
+        dt = parse_arrival_date(r.get("arrival_date"))
+        rec_date_iso = dt.strftime("%Y-%m-%d") if dt is not None else today_str
+        if market:
+            update_history(history, f"{market}__{comm}", modal, rec_date_iso)
+        if st_name:
+            sk = (f"state:{st_name}__{comm}", rec_date_iso)
+            if modal > state_best.get(sk, 0):
+                state_best[sk] = modal
+
+    for (hkey, d_iso), modal in state_best.items():
+        update_history(history, hkey, modal, d_iso)
 
     output = {
         "app": "Krishi Mitra Live",
         "updated_at": now_ist.strftime("%Y-%m-%d %H:%M IST"),
         "count": len(records),
         "records": records,
-        "history": history
+        "history": history,
     }
 
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False)
 
-    print(f"Saved {len(records)} live records to {OUT_FILE}")
+    print(f"Saved {len(records)} merged live records ({len(fetched_states)} states fresh) to {OUT_FILE}")
+
 
 if __name__ == "__main__":
     main()
