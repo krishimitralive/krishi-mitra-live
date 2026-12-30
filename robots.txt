@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://krishimitralive.github.io/krishi-mitra-live/sitemap.xml
