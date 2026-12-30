@@ -189,6 +189,13 @@
     }
     .crop-pill.active { background: var(--g800); color: #ffffff; border-color: var(--g800); box-shadow: 0 3px 10px rgba(22, 101, 52, 0.25); }
 
+    .pill-dot {
+      width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+    }
+    .pill-dot.today { background: #22c55e; }
+    .pill-dot.prev { background: #f59e0b; }
+    .crop-pill.active .pill-dot.today { background: #86efac; }
+    .crop-pill.active .pill-dot.prev { background: #fde68a; }
     .crop-svg {
       width: 1.2em; height: 1.2em; display: inline-block;
       vertical-align: -0.22em; flex-shrink: 0;
@@ -448,6 +455,13 @@
       border-radius: 50%; font-weight: 900; cursor: pointer;
     }
     .key-wrap { display: flex; gap: 6px; }
+    .masked-key { -webkit-text-security: disc; }
+    .gem-saved-hint {
+      font-size: 0.7rem; font-weight: 800; color: var(--g800);
+      margin-top: 3px; display: none;
+    }
+    .gem-saved-hint.show { display: block; }
+
     .share-canvas-wrap { background: #ffffff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; direction: ltr; }
     #shareCanvas { width: 100%; height: auto; display: block; background: #ffffff; }
 
@@ -925,7 +939,7 @@
         <div class="form-group">
           <label class="form-label" for="apiKeyInput" id="lblApiKey"></label>
           <div class="key-wrap">
-            <input type="password" class="form-input" id="apiKeyInput" autocomplete="off" style="direction:ltr;" />
+            <input type="text" class="form-input masked-key" id="apiKeyInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" style="direction:ltr;" />
             <button type="button" class="btn-secondary" id="btnToggleKey" style="width:auto;padding:0 12px;">👁️</button>
           </div>
         </div>
@@ -936,9 +950,10 @@
         <div class="form-group" style="border-top:1px solid var(--border);padding-top:10px;">
           <label class="form-label" for="geminiKeyInput" id="lblGeminiKey"></label>
           <div class="key-wrap">
-            <input type="password" class="form-input" id="geminiKeyInput" placeholder="AIza..." autocomplete="off" style="direction:ltr;" />
+            <input type="text" class="form-input masked-key" id="geminiKeyInput" placeholder="AIza..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" style="direction:ltr;" />
             <button type="button" class="btn-secondary" id="btnToggleGeminiKey" style="width:auto;padding:0 12px;">👁️</button>
           </div>
+          <div class="gem-saved-hint" id="geminiSavedHint"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:0.71rem;">
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--g800);font-weight:800;text-decoration:underline;" id="geminiKeyLink"></a>
             <button type="button" class="btn-danger" id="btnClearGeminiKey" style="padding:3px 8px;font-size:0.69rem;">✕</button>
@@ -1000,12 +1015,67 @@
       return true;
     };
 
-    /* Sandbox-safe storage wrapper */
+    /* Quota-safe & Cookie-backed storage wrapper (never silently drops API keys!) */
     var memStore = {};
+    function setKeyCookie(name, val) {
+      try {
+        var enc = encodeURIComponent(String(val || ""));
+        if (!val) {
+          document.cookie = name + "=; max-age=0; path=/; SameSite=Lax";
+        } else {
+          document.cookie = name + "=" + enc + "; max-age=31536000; path=/; SameSite=Lax";
+        }
+      } catch (e) {}
+    }
+    function getKeyCookie(name) {
+      try {
+        var parts = String(document.cookie || "").split(";");
+        var pref = name + "=";
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i].trim();
+          if (p.indexOf(pref) === 0) return decodeURIComponent(p.slice(pref.length));
+        }
+      } catch (e) {}
+      return "";
+    }
     var safeStorage = {
-      get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null; } },
-      set: function (k, v) { memStore[k] = String(v); try { window.localStorage.setItem(k, String(v)); } catch (e) {} }
+      get: function (k) {
+        try {
+          var v = window.localStorage.getItem(k);
+          if (v !== null) return v;
+        } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+      },
+      remove: function (k) {
+        delete memStore[k];
+        try { window.localStorage.removeItem(k); } catch (e) {}
+      },
+      set: function (k, v) {
+        var str = String(v);
+        memStore[k] = str;
+        try {
+          window.localStorage.setItem(k, str);
+          return true;
+        } catch (e) {
+          /* If quota exceeded, purge heavy mandi cache and retry critical keys immediately! */
+          try {
+            window.localStorage.removeItem("ks_live_cache_v1");
+            window.localStorage.removeItem("ks_real_live_cache_v2");
+            if (k !== "ks_real_live_cache_v3") {
+              window.localStorage.removeItem("ks_real_live_cache_v3");
+              window.localStorage.setItem(k, str);
+              return true;
+            }
+          } catch (e2) {}
+          return false;
+        }
+      }
     };
+    /* Clean obsolete heavy cache keys immediately on boot so localStorage stays light */
+    try {
+      safeStorage.remove("ks_live_cache_v1");
+      safeStorage.remove("ks_real_live_cache_v2");
+    } catch (e) {}
 
     function $(id) { return document.getElementById(id); }
     function escHtml(s) {
@@ -1123,6 +1193,8 @@
       aiKeyBtn: mapL(["Gemini AI કી સેટ કરો","Gemini AI की सेट करें","Gemini AI Key Set Karein","Set Gemini AI Key","Gemini AI की सेट करा","Gemini AI ਕੀ ਸੈੱਟ ਕਰੋ","Gemini AI কী সেট করুন","Gemini AI கீ அமை","Gemini AI కీ సెట్","Gemini AI ಕೀ ಸೆಟ್","Gemini AI കീ സെറ്റ്","Gemini AI କି ସେଟ୍","Gemini AI কী ছেট","Gemini AI کی سیٹ کریں"]),
       aiScanning: mapL(["⏳ Gemini AI ફોટો તપાસી રહ્યું છે...","⏳ Gemini AI फोटो जांच रहा है...","⏳ Gemini AI photo jaanch raha hai...","⏳ Gemini AI is analyzing leaf photo...","⏳ Gemini AI फोटो तपासत आहे...","⏳ Gemini AI ਫੋਟੋ ਜਾਂਚ ਰਿਹਾ ਹੈ...","⏳ Gemini AI ছবি পরীক্ষা করছে...","⏳ Gemini AI ஆய்வு செய்கிறது...","⏳ Gemini AI ఫోటో పరిశీలిస్తోంది...","⏳ Gemini AI ಫೋಟೋ ಪರಿಶೀಲಿಸುತ್ತಿದೆ...","⏳ Gemini AI പരിശോധിക്കുന്നു...","⏳ Gemini AI ପରୀକ୍ଷା କରୁଛି...","⏳ Gemini AI পৰীক্ষা কৰি আছে...","⏳ Gemini AI تصویر کا تجزیہ کر رہا ہے..."]),
       gemLbl: mapL(["Gemini Vision AI API કી (ફ્રી અસલી પાક ડૉક્ટર)","Gemini Vision AI API की (फ्री असली फसल डॉक्टर)","Gemini Vision AI API Key (Free Real Crop Doctor)","Gemini Vision AI API Key (Free Crop Doctor)","Gemini Vision AI API की (मोफत पीक डॉक्टर)","Gemini Vision AI API ਕੀ","Gemini Vision AI API কী","Gemini Vision AI API கீ","Gemini Vision AI API కీ","Gemini Vision AI API ಕೀ","Gemini Vision AI API കീ","Gemini Vision AI API କି","Gemini Vision AI API কী","Gemini Vision AI API کی (مفت فصل ڈاکٹر)"]),
+      gemSaved: mapL(["✅ Gemini API કી સેવ છે","✅ Gemini API की सेव है","✅ Gemini API Key Saved Hai","✅ Gemini API Key Saved","✅ Gemini API की सेव्ह आहे","✅ Gemini API ਕੀ ਸੇਵ ਹੈ","✅ Gemini API কী সেভ আছে","✅ Gemini API கீ சேமிக்கப்பட்டது","✅ Gemini API కీ సేవ్ అయింది","✅ Gemini API ಕೀ ಸೇವ್ ಆಗಿದೆ","✅ Gemini API കീ സേവ് ചെയ്തു","✅ Gemini API କି ସେଭ୍ ଅଛି","✅ Gemini API কী ছেভ আছে","✅ Gemini API کی محفوظ ہے"]),
+      gemClearAsk: mapL(["કી હટાવવા ફરી ✕ દબાવો","की हटाने के लिए फिर ✕ दबाएं","Key hatane ke liye phir ✕ dabayein","Tap ✕ again to remove Gemini key","की काढण्यासाठी पुन्हा ✕ दाबा","ਕੀ ਹਟਾਉਣ ਲਈ ਦੁਬਾਰਾ ✕ ਦਬਾਓ","কী মুছতে আবার ✕ চাপুন","நீக்க மீண்டும் ✕ அழுத்தவும்","తొలగించడానికి మళ్ళీ ✕ నొక్కండి","ತೆಗೆಯಲು ಮತ್ತೆ ✕ ಒತ್ತಿರಿ","നീക്കാൻ വീണ്ടും ✕ അമർത്തുക","ହଟାଇବାକୁ ପୁଣି ✕ ଦବାନ୍ତୁ","আঁতৰাবলৈ পুনৰ ✕ টিপক","کی ہٹانے کے لیے دوبارہ ✕ دبائیں"]),
       gemLink: mapL(["🔗 Google AI Studio પરથી ફ્રી કી લો","🔗 Google AI Studio से फ्री की लें","🔗 Google AI Studio se free key lein","🔗 Get Free Key from Google AI Studio","🔗 Google AI Studio वरून मोफत की घ्या","🔗 Google AI Studio ਤੋਂ ਫ੍ਰੀ ਕੀ ਲਓ","🔗 Google AI Studio থেকে ফ্রি কী নিন","🔗 Google AI Studio இலவச கீ","🔗 Google AI Studio ఉచిత కీ","🔗 Google AI Studio ಉಚಿತ ಕೀ","🔗 Google AI Studio സൗജന്യ കീ","🔗 Google AI Studio ଫ୍ରି କି","🔗 Google AI Studio ফ্ৰী কী","🔗 Google AI Studio سے مفت کی لیں"]),
       causeL: mapL(["કારણ","कारण","Karan","Cause","कारण","ਕਾਰਨ","কারণ","காரணம்","కారణం","ಕಾರಣ","കാരണം","କାରଣ","কাৰণ","وجہ"]),
       chemL: mapL(["રાસાયણિક ઉપાય","रासायनिक उपाय","Rasayanik Upay","Chemical Remedy","रासायनिक उपाय","ਰਸਾਇਣਕ ਉਪਾਅ","রাসায়নিক প্রতিকার","இரசாயன தீர்வு","రసాయన చికిత్స","ರಾಸಾಯನಿಕ ಚಿಕಿತ್ಸೆ","രാസ പ്രതിവിധി","ରାସାୟନିକ ପ୍ରତିକାର","ৰাসায়নিক প্ৰতিকাৰ","کیمیائی علاج"]),
@@ -1233,9 +1305,9 @@
       groundnut:   { ic:"🥜", cat:"cash",  base:6350,  d:1.5,  ag:"Groundnut",                    npk:[25,50,25],   n:mapL(["મગફળી","मूंगफली","Mungfali","Groundnut","भुईमूग","ਮੂੰਗਫਲੀ","চিনাবাদাম","நிலக்கடலை","వేరుశనగ","ಕಡಲೆಕಾಯಿ","നിലക്കടല","ଚିନାବାଦାମ","বাদাম","مونگ پھلی"]) },
       onion:       { ic:"🧅", cat:"veg",   base:2150,  d:3.2,  ag:"Onion",                        npk:[100,50,50],  n:mapL(["ડુંગળી","प्याज","Pyaaz","Onion","कांदा","ਪਿਆਜ਼","পেঁয়াজ","வெங்காயம்","ఉల్లిపాయ","ಈರುಳ್ಳಿ","ഉള്ളി","ପିଆଜ","পিয়াজ","پیاز"]) },
       tomato:      { ic:"🍅", cat:"veg",   base:1850,  d:-2.4, ag:"Tomato",                       npk:[100,60,60],  n:mapL(["ટામેટા","टमाटर","Tamatar","Tomato","टोमॅटो","ਟਮਾਟਰ","টমেটো","தக்காளி","టమోటా","ಟೊಮೆಟೊ","തക്കാളി","ଟମାଟୋ","বিলাহী","ٹماٹر"]) },
-      paddy:       { ic:"🍚", cat:"grain", base:2380,  d:0.9,  ag:"Paddy(Dhan)",                  npk:[100,50,50],  n:mapL(["ડાંગર","धान","Dhan","Paddy","भात","ਝੋਨਾ","ধান","நெல்","వరి","ಭತ್ತ","നെല്ല്","ଧାନ","ধান","دھان"]) },
+      paddy:       { ic:"🍚", cat:"grain", base:2380,  d:0.9,  ag:"Paddy(Dhan)(Common)",                  npk:[100,50,50],  n:mapL(["ડાંગર","धान","Dhan","Paddy","भात","ਝੋਨਾ","ধান","நெல்","వరి","ಭತ್ತ","നെല്ല്","ଧାନ","ধান","دھان"]) },
       mustard:     { ic:"🌼", cat:"cash",  base:5750,  d:1.4,  ag:"Mustard",                      npk:[80,40,20],   n:mapL(["રાયડો","सरसों","Sarson","Mustard","मोहरी","ਸਰ੍ਹੋਂ","সরিষা","கடுகு","ఆవాలు","ಸಾಸಿವೆ","കടുക്","ସୋରିଷ","সৰিয়হ","سرسوں"]) },
-      chana:       { ic:"🌾", cat:"pulse", base:5900,  d:0.6,  ag:"Bengal Gram",                  npk:[20,40,20],   n:mapL(["ચણા","चना","Chana","Chana","हरभरा","ਛੋਲੇ","ছোলা","கொண்டைக்கடலை","శనగలు","ಕಡಲೆ","കടല","ବୁଟ","বুট","چنا"]) },
+      chana:       { ic:"🌾", cat:"pulse", base:5900,  d:0.6,  ag:"Bengal Gram(Gram)(Whole)",                  npk:[20,40,20],   n:mapL(["ચણા","चना","Chana","Chana","हरभरा","ਛੋਲੇ","ছোলা","கொண்டைக்கடலை","శనగలు","ಕಡಲೆ","കടല","ବୁଟ","বুট","چنا"]) },
       sugarcane:   { ic:"🎋", cat:"cash",  base:365,   d:0.5,  ag:"Sugarcane",                    npk:[250,100,100],n:mapL(["શેરડી","गन्ना","Ganna","Sugarcane","ऊस","ਗੰਨਾ","আখ","கரும்பு","చెరకు","ಕಬ್ಬು","കരിമ്പ്","ଆଖୁ","কুঁহিয়াৰ","گنا"]) },
       potato:      { ic:"🥔", cat:"veg",   base:1450,  d:-0.8, ag:"Potato",                       npk:[150,80,100], n:mapL(["બટાકા","आलू","Aloo","Potato","बटाटा","ਆਲੂ","আলু","உருளைக்கிழங்கு","బంగాళాదుంప","ಆಲೂಗಡ್ಡೆ","ഉരുളക്കിഴങ്ങ്","ଆଳୁ","আলু","آلو"]) },
       chilli:      { ic:"🌶️", cat:"spice", base:14500, d:2.8,  ag:"Dry Chillies",                 npk:[100,50,50],  n:mapL(["મરચાં","मिर्च","Mirch","Chilli","मिरची","ਮਿਰਚ","মরিচ","மிளகாய்","మిర్చి","ಮೆಣಸಿನಕಾಯಿ","മുളക്","ଲଙ୍କା","জলকীয়া","مرچ"]) },
@@ -1397,7 +1469,7 @@
     /* ================= STATE & STORAGE RECOVERY ================= */
     var sv = {}, svCache = {}, svHist = {};
     try { sv = JSON.parse(safeStorage.get("ks_v4_state") || "{}"); } catch (e) {}
-    try { svCache = JSON.parse(safeStorage.get("ks_real_live_cache_v2") || safeStorage.get("ks_live_cache_v1") || "{}"); } catch (e) {}
+    try { svCache = JSON.parse(safeStorage.get("ks_real_live_cache_v3") || "{}"); } catch (e) {}
     try { svHist = JSON.parse(safeStorage.get("ks_real_history_v1") || "{}"); } catch (e) {}
 
     function resolveSavedApiKey() {
@@ -1408,11 +1480,34 @@
       return "";
     }
     function resolveSavedGeminiKey() {
-      var list = [sv.geminiKey, safeStorage.get("ks_gemini_api_key")];
+      var list = [
+        safeStorage.get("ks_gemini_api_key"),
+        sv.geminiKey,
+        getKeyCookie("ks_gem_k")
+      ];
       for (var i = 0; i < list.length; i++) {
-        if (list[i] && String(list[i]).trim()) return String(list[i]).trim();
+        var cand = String(list[i] || "").trim();
+        if (cand && cand.length >= 10) return cand;
       }
       return "";
+    }
+    function maskKeyPreview(k) {
+      var s = String(k || "").trim();
+      if (!s) return "";
+      if (s.length <= 10) return s.slice(0, 3) + "•••";
+      return s.slice(0, 6) + "••••••" + s.slice(-4);
+    }
+    function updateGeminiSavedHint() {
+      var el = $("geminiSavedHint");
+      if (!el) return;
+      var k = String(state.geminiKey || "").trim();
+      if (k) {
+        el.textContent = T("gemSaved") + " (" + maskKeyPreview(k) + ")";
+        el.classList.add("show");
+      } else {
+        el.textContent = "";
+        el.classList.remove("show");
+      }
     }
     var toastTimer = null;
     function showToast(msg) {
@@ -1567,14 +1662,29 @@
       if ($("btnApiLockNow")) $("btnApiLockNow").style.display = unlocked ? "inline-flex" : "none";
     }
 
+    function saveInputsIfTyped() {
+      if (!state.apiUnlocked) return;
+      var gInp = $("geminiKeyInput");
+      if (gInp) {
+        var gv = String(gInp.value || "").trim();
+        if (gv && gv.length >= 15 && gv !== state.geminiKey) {
+          state.geminiKey = gv;
+          persist();
+          updateDocAiModeBadge();
+          updateGeminiSavedHint();
+        }
+      }
+    }
+
     function lockApiModal(closeModal) {
+      saveInputsIfTyped();
       state.apiUnlocked = false;
       if ($("apiUnlockInput")) $("apiUnlockInput").value = "";
       if ($("pwCurInput")) $("pwCurInput").value = "";
       if ($("pwNewInput")) $("pwNewInput").value = "";
       if ($("pwConfInput")) $("pwConfInput").value = "";
-      if ($("apiKeyInput")) $("apiKeyInput").type = "password";
-      if ($("geminiKeyInput")) $("geminiKeyInput").type = "password";
+      if ($("apiKeyInput")) $("apiKeyInput").classList.add("masked-key");
+      if ($("geminiKeyInput")) $("geminiKeyInput").classList.add("masked-key");
       if ($("pwChangeMsg")) { $("pwChangeMsg").classList.remove("show"); $("pwChangeMsg").textContent = ""; }
       renderApiLockState();
       if (closeModal && $("apiModal")) $("apiModal").classList.remove("open");
@@ -1622,8 +1732,9 @@
         state.lockUntil = 0;
         if (errEl) errEl.classList.remove("show");
         if (inp) inp.value = "";
-        if ($("apiKeyInput")) { $("apiKeyInput").type = "password"; $("apiKeyInput").value = state.apiKey; }
-        if ($("geminiKeyInput")) { $("geminiKeyInput").type = "password"; $("geminiKeyInput").value = state.geminiKey; }
+        if ($("apiKeyInput")) { $("apiKeyInput").classList.add("masked-key"); $("apiKeyInput").value = state.apiKey; }
+        if ($("geminiKeyInput")) { $("geminiKeyInput").classList.add("masked-key"); $("geminiKeyInput").value = state.geminiKey; }
+        updateGeminiSavedHint();
         updateSyncUI();
         renderApiLockState();
       } else {
@@ -1670,25 +1781,52 @@
     }
 
     function persist() {
+      var gKey = String(state.geminiKey || "").trim();
+      if (gKey) {
+        safeStorage.set("ks_gemini_api_key", gKey);
+        setKeyCookie("ks_gem_k", gKey);
+      }
+      if (state.apiKey) safeStorage.set("ks_api_key", state.apiKey);
       safeStorage.set("ks_v4_state", JSON.stringify({
         lang: state.lang, stFilter: state.stFilter, mandi: state.mandi, crop: state.crop,
-        slot: state.slot, collapsed: state.collapsed, apiKey: state.apiKey, geminiKey: state.geminiKey, jsonUrl: state.jsonUrl,
+        slot: state.slot, collapsed: state.collapsed, apiKey: state.apiKey, geminiKey: gKey, jsonUrl: state.jsonUrl,
         dailyAuto: state.dailyAuto, poll15: state.poll15, docChecks: state.docChecks, alerts: state.alerts
       }));
-      if (state.apiKey) safeStorage.set("ks_api_key", state.apiKey);
-      safeStorage.set("ks_gemini_api_key", state.geminiKey || "");
+    }
+    function slimRec(r) {
+      if (!r || typeof r !== "object") return r;
+      return {
+        marketName: r.marketName || r.market || "",
+        district: r.district || "",
+        stateName: r.stateName || "",
+        marketNorm: r.marketNorm || normText(r.marketName || r.market || ""),
+        distNorm: r.distNorm || normText(r.district || ""),
+        commodity: r.commodity || "",
+        cropId: r.cropId || "",
+        cropPrio: r.cropPrio || 2,
+        variety: r.variety || "",
+        min: r.min, max: r.max, modal: r.modal,
+        date: r.date || "",
+        source: r.source || "cache"
+      };
     }
     function persistCache() {
-      safeStorage.set("ks_real_live_cache_v2", JSON.stringify({
-        byMandi: state.liveDataByMandi,
-        rowsByState: state.liveRowsByState,
-        cropRows: state.liveCropRows,
-        availByState: state.liveAvailCropsByState,
-        stateBest: state.liveStateBest,
-        statePool: state.liveStatePool,
-        time: state.liveTime,
-        istDate: state.lastSyncIstDate
-      }));
+      try {
+        var slimPool = {};
+        Object.keys(state.liveStatePool).forEach(function (sc) {
+          var arr = state.liveStatePool[sc];
+          if (Array.isArray(arr) && arr.length) slimPool[sc] = arr.slice(0, 240).map(slimRec);
+        });
+        safeStorage.set("ks_real_live_cache_v3", JSON.stringify({
+          byMandi: state.liveDataByMandi,
+          rowsByState: state.liveRowsByState,
+          availByState: state.liveAvailCropsByState,
+          stateBest: state.liveStateBest,
+          statePool: slimPool,
+          time: state.liveTime,
+          istDate: state.lastSyncIstDate
+        }));
+      } catch (e) {}
     }
     function persistHistory() {
       safeStorage.set("ks_real_history_v1", JSON.stringify(state.realHistory));
@@ -1701,9 +1839,11 @@
       if (!state.liveDataByMandi[mk]) state.liveDataByMandi[mk] = {};
       var cur = state.liveDataByMandi[mk][ck];
       if (cur && safeNum(cur.modal, 0) > 0) {
+        var curP = safeNum(cur.cropPrio, 2), newP = safeNum(rec.cropPrio, 2);
+        if (curP > newP) return;
         var curD = parseAgDateKey(cur.date);
         var newD = parseAgDateKey(rec.date);
-        if (curD && newD && curD > newD) return;
+        if (curP === newP && curD && newD && curD > newD) return;
       }
       state.liveDataByMandi[mk][ck] = rec;
     }
@@ -1712,10 +1852,14 @@
       if (!state.liveStateBest[stCode]) state.liveStateBest[stCode] = {};
       var cur = state.liveStateBest[stCode][ck];
       if (cur && safeNum(cur.modal, 0) > 0) {
+        var curP = safeNum(cur.cropPrio, 2), newP = safeNum(rec.cropPrio, 2);
+        if (curP > newP) return;
         var curD = parseAgDateKey(cur.date);
         var newD = parseAgDateKey(rec.date);
-        if (curD && newD && curD > newD) return;
-        if (curD === newD && safeNum(rec.modal, 0) < safeNum(cur.modal, 0)) return;
+        if (curP === newP) {
+          if (curD && newD && curD > newD) return;
+          if (curD === newD && safeNum(rec.modal, 0) < safeNum(cur.modal, 0)) return;
+        }
       }
       state.liveStateBest[stCode][ck] = rec;
     }
@@ -1729,24 +1873,48 @@
         var cKey = r.cropId || normText(r.commodity || "");
         if (!mNorm || !cKey) return;
         var k = mNorm + "|" + cKey;
+        var newP = safeNum(r.cropPrio, 2);
         var newD = parseAgDateKey(r.date);
         var prev = byKey[k];
         if (!prev) {
           byKey[k] = r;
         } else {
+          var prevP = safeNum(prev.cropPrio, 2);
           var prevD = parseAgDateKey(prev.date);
-          if (newD > prevD || (preferTie && newD >= prevD)) byKey[k] = r;
+          if (newP > prevP) byKey[k] = r;
+          else if (newP === prevP && (newD > prevD || (preferTie && newD >= prevD))) byKey[k] = r;
         }
       }
       cur.forEach(function (r) { put(r, false); });
       recs.forEach(function (r) { put(r, true); });
-      var list = Object.keys(byKey).map(function (k) { return byKey[k]; });
-      list.sort(function (a, b) {
+
+      /* Per-crop quota: guarantee up to 8 newest markets FOR EVERY SINGLE CROP (never drop cheap vegetables/grains!) */
+      var byCropGroup = {};
+      Object.keys(byKey).forEach(function (k) {
+        var r = byKey[k];
+        var grp = r.cropId || ("other_" + normText(r.commodity || ""));
+        if (!byCropGroup[grp]) byCropGroup[grp] = [];
+        byCropGroup[grp].push(r);
+      });
+      var balanced = [];
+      Object.keys(byCropGroup).forEach(function (grp) {
+        var arr = byCropGroup[grp];
+        arr.sort(function (a, b) {
+          var pa = safeNum(a.cropPrio, 2), pb = safeNum(b.cropPrio, 2);
+          if (pb !== pa) return pb - pa;
+          var da = parseAgDateKey(a.date), db = parseAgDateKey(b.date);
+          if (db !== da) return db > da ? 1 : -1;
+          return safeNum(b.modal, 0) - safeNum(a.modal, 0);
+        });
+        var cap = grp.indexOf("other_") === 0 ? 2 : 8;
+        for (var i = 0; i < Math.min(arr.length, cap); i++) balanced.push(arr[i]);
+      });
+      balanced.sort(function (a, b) {
         var da = parseAgDateKey(a.date), db = parseAgDateKey(b.date);
         if (db !== da) return db > da ? 1 : -1;
         return safeNum(b.modal, 0) - safeNum(a.modal, 0);
       });
-      state.liveStatePool[stCode] = list.slice(0, 120);
+      state.liveStatePool[stCode] = balanced.slice(0, 320);
     }
 
     /* STRICT OWN-STATE RESOLVER: Exact mandi -> Same state live/recent APMC -> Saved real history (own mandi/state). NEVER another state! */
@@ -1970,59 +2138,104 @@
       return false;
     }
 
+    /* Official AGMARKNET query alternatives per crop (for exact filters[commodity] queries) */
+    var CROP_AG_ALTS = {
+      cotton:      ["Cotton", "Cotton Seed"],
+      wheat:       ["Wheat"],
+      soybean:     ["Soyabean"],
+      groundnut:   ["Groundnut", "Ground Nut Seed", "Groundnut (Split)"],
+      onion:       ["Onion", "Onion Green"],
+      tomato:      ["Tomato"],
+      paddy:       ["Paddy(Dhan)(Common)", "Paddy(Dhan)(Basmati)", "Rice"],
+      mustard:     ["Mustard", "Mustard Seed"],
+      chana:       ["Bengal Gram(Gram)(Whole)", "Kabuli Chana(Chickpeas-White)", "Bengal Gram Dal (Chana Dal)"],
+      sugarcane:   ["Sugarcane", "Gur(Jaggery)"],
+      potato:      ["Potato"],
+      chilli:      ["Dry Chillies", "Green Chilli", "Chili Red"],
+      maize:       ["Maize"],
+      apple:       ["Apple"],
+      coconut:     ["Coconut", "Tender Coconut", "Copra"],
+      jeera:       ["Cummin Seed(Jeera)"],
+      castor:      ["Castor Seed"],
+      sesame:      ["Sesamum(Sesame,Gingelly,Til)"],
+      fennel:      ["Soanf"],
+      coriander:   ["Corriander seed", "Coriander(Leaves)"],
+      garlic:      ["Garlic"],
+      turmeric:    ["Turmeric", "Turmeric (raw)"],
+      ginger:      ["Ginger(Green)", "Ginger(Dry)"],
+      isabgol:     ["Isabgul (Psyllium)"],
+      tobacco:     ["Tobacco"],
+      bajra:       ["Bajra(Pearl Millet/Cumbu)"],
+      jowar:       ["Jowar(Sorghum)"],
+      barley:      ["Barley (Jau)"],
+      tur:         ["Arhar (Tur/Red Gram)(Whole)", "Arhar Dal(Tur Dal)"],
+      moong:       ["Green Gram (Moong)(Whole)", "Green Gram Dal (Moong Dal)"],
+      urad:        ["Black Gram (Urd Beans)(Whole)", "Black Gram Dal (Urd Dal)"],
+      masoor:      ["Lentil (Masur)(Whole)", "Masur Dal"],
+      banana:      ["Banana", "Banana - Green"],
+      mango:       ["Mango", "Mango (Raw-Ripe)"],
+      pomegranate: ["Pomegranate"],
+      brinjal:     ["Brinjal"],
+      bhindi:      ["Bhindi(Ladies Finger)"],
+      cabbage:     ["Cabbage"],
+      cauliflower: ["Cauliflower"],
+      lemon:       ["Lemon", "Lime"]
+    };
+
     var CROP_AG_RULES = [
-      { id:"cotton",      inc:["cotton","kapas"], exc:["seed","oil","cake","yarn"] },
-      { id:"wheat",       inc:["wheat"], exc:["atta","flour","bran","daliya","maida","sooji"] },
-      { id:"soybean",     inc:["soyabean","soybean"], exc:["oil","cake","meal"] },
-      { id:"groundnut",   inc:["groundnut","peanut","mungfali"], exc:["oil","cake"] },
-      { id:"onion",       inc:["onion"], exc:["green","seed","leaf","leaves","spring"] },
-      { id:"tomato",      inc:["tomato"], exc:["sauce","paste"] },
-      { id:"paddy",       inc:["paddy","dhan"], exc:["husk","bran","straw"] },
-      { id:"mustard",     inc:["mustard","rapeseed","sarson","raya"], exc:["oil","cake","leaf","leaves","saag"] },
-      { id:"chana",       inc:["bengal gram","chana","kabuli chana","gram(whole)"], exc:["dal","flour","besan","green gram","black gram","red gram","raw","chholia"] },
-      { id:"sugarcane",   inc:["sugarcane","ganna"], exc:["juice","jaggery","gur"] },
-      { id:"potato",      inc:["potato"], exc:["sweet"] },
-      { id:"chilli",      inc:["dry chillies","dry chilli","red chilli","chilli red"], exc:["green","capsicum","powder"] },
-      { id:"maize",       inc:["maize","makka"], exc:["flour","oil","starch","green"] },
-      { id:"apple",       inc:["apple"], exc:["custard","wood","pine","star","rose","cashew"] },
-      { id:"coconut",     inc:["coconut"], exc:["oil","cake","tender","copra"] },
-      { id:"jeera",       inc:["cummin","cumin","jeera"], exc:["black","powder"] },
-      { id:"castor",      inc:["castor"], exc:["oil","cake"] },
-      { id:"sesame",      inc:["sesamum","sesame","gingelly","til("], exc:["oil","cake"] },
-      { id:"fennel",      inc:["soanf","saunf","fennel"], exc:["powder"] },
-      { id:"coriander",   inc:["corriander seed","coriander seed","coriander(seed)","dhaniya"], exc:["leaf","leaves","green","powder"] },
-      { id:"garlic",      inc:["garlic"], exc:["green","paste","powder"] },
-      { id:"turmeric",    inc:["turmeric","haldi"], exc:["powder"] },
-      { id:"ginger",      inc:["ginger"], exc:["powder"] },
-      { id:"isabgol",     inc:["isabgul","isabgol","psyllium"], exc:[] },
-      { id:"tobacco",     inc:["tobacco"], exc:[] },
-      { id:"bajra",       inc:["bajra","pearl millet","cumbu"], exc:["flour"] },
-      { id:"jowar",       inc:["jowar","sorghum"], exc:["flour"] },
-      { id:"barley",      inc:["barley","jau"], exc:["flour"] },
-      { id:"tur",         inc:["arhar","red gram","pigeon pea","tur/red"], exc:["dal"] },
-      { id:"moong",       inc:["green gram","moong","mung"], exc:["dal"] },
-      { id:"urad",        inc:["black gram","urd","urad"], exc:["dal"] },
-      { id:"masoor",      inc:["lentil","masur","masoor"], exc:["dal"] },
-      { id:"banana",      inc:["banana"], exc:["green","leaf","leaves","flower","stem"] },
-      { id:"mango",       inc:["mango"], exc:["raw","pickle","pulp"] },
-      { id:"pomegranate", inc:["pomegranate","anar"], exc:[] },
-      { id:"brinjal",     inc:["brinjal","eggplant"], exc:[] },
-      { id:"bhindi",      inc:["bhindi","ladies finger","okra"], exc:[] },
-      { id:"cabbage",     inc:["cabbage"], exc:[] },
-      { id:"cauliflower", inc:["cauliflower"], exc:[] },
-      { id:"lemon",       inc:["lemon","lime"], exc:["sweet"] }
+      { id:"cotton",      inc:["cotton","kapas"], exc:["seed","oil","cake","yarn"], sec:["cotton seed"] },
+      { id:"wheat",       inc:["wheat"], exc:["atta","flour","bran","daliya","maida","sooji"], sec:[] },
+      { id:"soybean",     inc:["soyabean","soybean"], exc:["oil","cake","meal"], sec:[] },
+      { id:"groundnut",   inc:["groundnut","ground nut","peanut","mungfali"], exc:["oil","cake"], sec:["ground nut seed"] },
+      { id:"onion",       inc:["onion"], exc:["green","seed","leaf","leaves","spring"], sec:["onion green"] },
+      { id:"tomato",      inc:["tomato"], exc:["sauce","paste"], sec:[] },
+      { id:"paddy",       inc:["paddy","dhan"], exc:["husk","bran","straw"], sec:["rice"] },
+      { id:"mustard",     inc:["mustard","rapeseed","sarson","raya"], exc:["oil","cake","leaf","leaves","saag"], sec:[] },
+      { id:"chana",       inc:["bengal gram","chana","kabuli chana","gram(whole)"], exc:["dal","flour","besan","green gram","black gram","red gram","raw","chholia"], sec:["bengal gram dal","chana dal","gram raw"] },
+      { id:"sugarcane",   inc:["sugarcane","ganna"], exc:["juice","jaggery","gur"], sec:["gur(jaggery)","jaggery"] },
+      { id:"potato",      inc:["potato"], exc:["sweet"], sec:[] },
+      { id:"chilli",      inc:["dry chillies","dry chilli","red chilli","chilli red","chili red"], exc:["green","capsicum","powder"], sec:["green chilli","green chillies"] },
+      { id:"maize",       inc:["maize","makka"], exc:["flour","oil","starch","green"], sec:["sweet corn"] },
+      { id:"apple",       inc:["apple"], exc:["custard","wood","pine","star","rose","cashew"], sec:[] },
+      { id:"coconut",     inc:["coconut"], exc:["oil","cake","tender","copra"], sec:["tender coconut","copra"] },
+      { id:"jeera",       inc:["cummin","cumin","jeera"], exc:["black","powder"], sec:[] },
+      { id:"castor",      inc:["castor"], exc:["oil","cake"], sec:[] },
+      { id:"sesame",      inc:["sesamum","sesame","gingelly","til("], exc:["oil","cake"], sec:[] },
+      { id:"fennel",      inc:["soanf","saunf","sounf","fennel"], exc:["powder"], sec:[] },
+      { id:"coriander",   inc:["corriander seed","coriander seed","coriander(seed)","dhaniya"], exc:["leaf","leaves","green","powder"], sec:["coriander(leaves)","corriander(leaves)"] },
+      { id:"garlic",      inc:["garlic"], exc:["green","paste","powder"], sec:[] },
+      { id:"turmeric",    inc:["turmeric","haldi"], exc:["powder"], sec:[] },
+      { id:"ginger",      inc:["ginger"], exc:["powder"], sec:[] },
+      { id:"isabgol",     inc:["isabgul","isabgol","psyllium"], exc:[], sec:[] },
+      { id:"tobacco",     inc:["tobacco"], exc:[], sec:[] },
+      { id:"bajra",       inc:["bajra","pearl millet","cumbu"], exc:["flour"], sec:[] },
+      { id:"jowar",       inc:["jowar","sorghum"], exc:["flour"], sec:[] },
+      { id:"barley",      inc:["barley","jau"], exc:["flour"], sec:[] },
+      { id:"tur",         inc:["arhar","red gram","pigeon pea","tur/red"], exc:["dal"], sec:["arhar dal","tur dal"] },
+      { id:"moong",       inc:["green gram","moong","mung"], exc:["dal"], sec:["green gram dal","moong dal"] },
+      { id:"urad",        inc:["black gram","urd","urad"], exc:["dal"], sec:["black gram dal","urd dal","urad dal"] },
+      { id:"masoor",      inc:["lentil","masur","masoor"], exc:["dal"], sec:["masur dal","masoor dal"] },
+      { id:"banana",      inc:["banana"], exc:["green","leaf","leaves","flower","stem"], sec:["banana - green","banana green"] },
+      { id:"mango",       inc:["mango"], exc:["raw","pickle","pulp"], sec:["mango (raw","raw mango"] },
+      { id:"pomegranate", inc:["pomegranate","anar"], exc:[], sec:[] },
+      { id:"brinjal",     inc:["brinjal","eggplant"], exc:[], sec:[] },
+      { id:"bhindi",      inc:["bhindi","ladies finger","okra"], exc:[], sec:[] },
+      { id:"cabbage",     inc:["cabbage"], exc:[], sec:[] },
+      { id:"cauliflower", inc:["cauliflower"], exc:[], sec:[] },
+      { id:"lemon",       inc:["lemon","lime"], exc:["sweet"], sec:[] }
     ];
 
-    function matchCropIdFromAg(agName) {
+    function matchCropInfoFromAg(agName) {
       var low = String(agName || "").toLowerCase().trim();
-      if (!low) return "";
-      /* Special exact matches first */
-      if (low === "gram" || low === "chana") return "chana";
-      if (low === "til" || low === "sesame" || low === "sesamum") return "sesame";
-      if (low === "tur" || low === "arhar") return "tur";
-      if (low === "coriander" || low === "corriander") return "coriander";
-      if (low === "chilli" || low === "chillies") return "chilli";
+      if (!low) return { id: "", prio: 0 };
+      if (low === "gram" || low === "chana") return { id: "chana", prio: 2 };
+      if (low === "til" || low === "sesame" || low === "sesamum") return { id: "sesame", prio: 2 };
+      if (low === "tur" || low === "arhar") return { id: "tur", prio: 2 };
+      if (low === "coriander" || low === "corriander") return { id: "coriander", prio: 2 };
+      if (low === "chilli" || low === "chillies") return { id: "chilli", prio: 2 };
+      if (low === "rice") return { id: "paddy", prio: 1 };
 
+      /* Pass 1: Primary whole-crop match (prio=2) */
       for (var i = 0; i < CROP_AG_RULES.length; i++) {
         var r = CROP_AG_RULES[i];
         var hit = false;
@@ -2034,9 +2247,22 @@
         for (var k = 0; k < r.exc.length; k++) {
           if (low.indexOf(r.exc[k]) >= 0) { blocked = true; break; }
         }
-        if (!blocked) return r.id;
+        if (!blocked) return { id: r.id, prio: 2 };
       }
-      return "";
+
+      /* Pass 2: Secondary variant match (prio=1, e.g. Green Chilli, Banana - Green, Rice, Coriander Leaves, Dal) */
+      for (var i2 = 0; i2 < CROP_AG_RULES.length; i2++) {
+        var r2 = CROP_AG_RULES[i2];
+        if (!r2.sec || !r2.sec.length) continue;
+        for (var s = 0; s < r2.sec.length; s++) {
+          if (low.indexOf(r2.sec[s]) >= 0) return { id: r2.id, prio: 1 };
+        }
+      }
+      return { id: "", prio: 0 };
+    }
+
+    function matchCropIdFromAg(agName) {
+      return matchCropInfoFromAg(agName).id;
     }
 
 
@@ -2425,8 +2651,10 @@
     function localizeCrop(rawComm) {
       var s = String(rawComm || "").trim();
       if (!s) return "";
-      var ck = matchCropIdFromAg(s);
-      if (ck && CROPS[ck]) return CROPS[ck].n[state.lang] || s;
+      var lowFirst = s.toLowerCase().trim();
+      if (EXTRA_COMMS[lowFirst] && EXTRA_COMMS[lowFirst][state.lang]) return EXTRA_COMMS[lowFirst][state.lang];
+      var ci = matchCropInfoFromAg(s);
+      if (ci.id && ci.prio === 2 && CROPS[ci.id]) return CROPS[ci.id].n[state.lang] || s;
       var low = s.toLowerCase().trim();
       var base = low.split("(")[0].trim();
       var dictEntry = EXTRA_COMMS[low] || EXTRA_COMMS[base];
@@ -2724,7 +2952,8 @@
           marketNorm: normText(mkt),
           distNorm: normText(dist),
           commodity: comm,
-          cropId: matchCropIdFromAg(comm),
+          cropId: matchCropInfoFromAg(comm).id,
+          cropPrio: matchCropInfoFromAg(comm).prio,
           variety: vari,
           min: Math.min(mn, mod),
           max: Math.max(mx, mod),
@@ -2813,7 +3042,7 @@
         /* Tier 1: GitHub live_mandi.json (fast, zero rate-limit, carries forward yesterday's prices with date!) */
         var ghOk = await fetchGithubJson(Boolean(manual));
         var resolvedGh = resolveLiveRec(reqMandi, reqCrop);
-        var ghHasToday = Boolean(resolvedGh && resolvedGh.rec && isTodayAgDate(resolvedGh.rec.date));
+        var ghHasToday = Boolean(resolvedGh && resolvedGh.rec && isTodayAgDate(resolvedGh.rec.date) && safeNum(resolvedGh.rec.cropPrio, 2) >= 2);
         if (ghOk && resolvedGh && ((resolvedGh.matchType === "exact" && ghHasToday) || (!manual && ghHasToday))) {
           if (diag) { diag.style.display = "block"; diag.textContent = "✅ " + T("srcGh") + " — " + state.liveTime; }
           if (manual) showToast("✅ " + T("srcGh"));
@@ -2832,22 +3061,29 @@
 
         var gotAnyDirect = false;
 
-        /* 2A: Targeted Own-State + Crop query */
-        try {
-          var jExact = await queryAgmarkUrl(
-            AG_URL + "?api-key=" + encodeURIComponent(key) +
-            "&format=json&limit=100&filters[state]=" + encodeURIComponent(agState) +
-            "&filters[commodity]=" + encodeURIComponent(agComm)
-          );
-          var pExact = parseAgRecords(jExact && jExact.records);
-          if (pExact.length) {
-            mergeParsedLive(pExact, stCode, reqCrop);
-            gotAnyDirect = true;
+        /* 2A: Targeted Own-State + Crop query (tries exact official AGMARKNET name + variants!) */
+        var agCandidates = (CROP_AG_ALTS[reqCrop] && CROP_AG_ALTS[reqCrop].length) ? CROP_AG_ALTS[reqCrop] : [agComm];
+        for (var ci = 0; ci < agCandidates.length; ci++) {
+          try {
+            var jExact = await queryAgmarkUrl(
+              AG_URL + "?api-key=" + encodeURIComponent(key) +
+              "&format=json&limit=100&filters[state]=" + encodeURIComponent(agState) +
+              "&filters[commodity]=" + encodeURIComponent(agCandidates[ci])
+            );
+            var pExact = parseAgRecords(jExact && jExact.records);
+            if (pExact.length) {
+              mergeParsedLive(pExact, stCode, reqCrop);
+              gotAnyDirect = true;
+              break;
+            }
+          } catch (eExact) {
+            if (String(eExact && eExact.message || "").indexOf("429") >= 0) break;
           }
-        } catch (eExact) {}
+        }
 
-        /* 2B: Own-State batch if state pool is empty or manual refresh */
-        if (!state.liveStatePool[stCode] || !state.liveStatePool[stCode].length || manual) {
+        /* 2B: Own-State batch if state pool is sparse (< 12 crops) or manual refresh */
+        var availCnt = (state.liveAvailCropsByState[stCode] || []).length;
+        if (!state.liveStatePool[stCode] || availCnt < 12 || manual) {
           try {
             var jSt = await queryAgmarkUrl(
               AG_URL + "?api-key=" + encodeURIComponent(key) +
@@ -3027,12 +3263,16 @@
       if ($("pwConfInput")) $("pwConfInput").placeholder = T("pwConfPh");
       if ($("cropSearch")) $("cropSearch").placeholder = T("cropSearchPh");
       $("voiceTextInput").placeholder = T("vPh");
-      $("apiKeyInput").value = state.apiKey;
-      $("apiJsonUrlInput").value = state.jsonUrl;
-      if ($("geminiKeyInput")) $("geminiKeyInput").value = state.geminiKey;
+      var apiOpen = $("apiModal") && $("apiModal").classList.contains("open");
+      if (!apiOpen) {
+        $("apiKeyInput").value = state.apiKey;
+        $("apiJsonUrlInput").value = state.jsonUrl;
+        if ($("geminiKeyInput")) $("geminiKeyInput").value = state.geminiKey;
+      }
       $("chkDailyAuto").checked = state.dailyAuto;
       $("chkPoll15").checked = state.poll15;
       updateDocAiModeBadge();
+      updateGeminiSavedHint();
       updateSyncUI();
     }
 
@@ -3060,7 +3300,13 @@
       });
       if (cropKeys.length) {
         $("cropStrip").innerHTML = cropKeys.map(function (ck) {
-          return '<button type="button" class="crop-pill' + (ck === state.crop ? " active" : "") + '" data-ck="' + ck + '">' + cropIconHtml(ck) + " " + escHtml(CROPS[ck].n[state.lang]) + "</button>";
+          var ckRes = resolveLiveRec(state.mandi, ck);
+          var dotHtml = "";
+          if (ckRes && ckRes.rec) {
+            var isT = isTodayAgDate(ckRes.rec.date);
+            dotHtml = '<span class="pill-dot ' + (isT ? "today" : "prev") + '"></span>';
+          }
+          return '<button type="button" class="crop-pill' + (ck === state.crop ? " active" : "") + '" data-ck="' + ck + '">' + cropIconHtml(ck) + " " + escHtml(CROPS[ck].n[state.lang]) + dotHtml + "</button>";
         }).join("");
         $("cropStrip").querySelectorAll(".crop-pill").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -3114,6 +3360,7 @@
         $("heroLiveMeta").innerHTML = prevBanner + fbBanner +
           "<span>" + statusDot + " • 🏛️ " + escHtml(lv.marketName ? localizePlace(lv.marketName) : MANDIS[state.mandi].n[state.lang]) +
           (lv.stateName ? " (" + escHtml(localizeState(lv.stateName)) + ")" : "") + "</span>" +
+          ((lv.cropPrio === 1 && lv.commodity) ? "<span>• " + escHtml(localizeCrop(lv.commodity)) + "</span>" : "") +
           (lv.variety ? "<span>• " + escHtml(localizeVariety(lv.variety)) + "</span>" : "") +
           (dispDate ? "<span>• 📅 " + escHtml(dispDate) + "</span>" : "");
         $("noLiveBox").classList.remove("show");
@@ -3693,7 +3940,7 @@
         generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
       };
 
-      var models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+      var models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
       for (var i = 0; i < models.length; i++) {
         var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000) : null;
@@ -4084,31 +4331,60 @@
       $("btnApiLockNow").addEventListener("click", function () { lockApiModal(false); });
       $("btnChangePw").addEventListener("click", handleChangePassword);
       $("btnToggleKey").addEventListener("click", function () {
-        var inp = $("apiKeyInput");
-        inp.type = inp.type === "password" ? "text" : "password";
+        $("apiKeyInput").classList.toggle("masked-key");
       });
       $("btnToggleGeminiKey").addEventListener("click", function () {
-        var inp = $("geminiKeyInput");
-        inp.type = inp.type === "password" ? "text" : "password";
+        $("geminiKeyInput").classList.toggle("masked-key");
       });
+      /* Auto-save Gemini API Key immediately on paste/input so it is NEVER lost! */
+      function handleGeminiKeyInput() {
+        var val = String($("geminiKeyInput").value || "").trim();
+        if (val.length >= 20) {
+          state.geminiKey = val;
+          persist();
+          updateDocAiModeBadge();
+          updateGeminiSavedHint();
+        }
+      }
+      $("geminiKeyInput").addEventListener("input", handleGeminiKeyInput);
+      $("geminiKeyInput").addEventListener("change", handleGeminiKeyInput);
+      $("geminiKeyInput").addEventListener("paste", function () { setTimeout(handleGeminiKeyInput, 50); });
+
+      /* 2-tap safety on Clear Gemini Key so a stray thumb tap never wipes your saved key */
+      var clearGemArmedAt = 0;
       $("btnClearGeminiKey").addEventListener("click", function () {
+        if (!state.geminiKey && !String($("geminiKeyInput").value || "").trim()) return;
+        var now = Date.now();
+        if (now - clearGemArmedAt > 4000) {
+          clearGemArmedAt = now;
+          showToast(T("gemClearAsk"));
+          return;
+        }
+        clearGemArmedAt = 0;
         $("geminiKeyInput").value = "";
         state.geminiKey = "";
-        persist(); updateDocAiModeBadge(); showToast("✅ " + T("aiOffMode"));
+        safeStorage.remove("ks_gemini_api_key");
+        setKeyCookie("ks_gem_k", "");
+        persist();
+        updateDocAiModeBadge();
+        updateGeminiSavedHint();
+        showToast("✅ " + T("aiOffMode"));
       });
       $("btnApiSave").addEventListener("click", function () {
         state.apiKey = ($("apiKeyInput").value || "").trim() || PUB_KEY;
         state.jsonUrl = ($("apiJsonUrlInput").value || "./live_mandi.json").trim();
-        state.geminiKey = ($("geminiKeyInput").value || "").trim();
+        var gTyped = ($("geminiKeyInput").value || "").trim();
+        if (gTyped) state.geminiKey = gTyped;
         state.dailyAuto = $("chkDailyAuto").checked;
         state.poll15 = $("chkPoll15").checked;
-        persist(); updateDocAiModeBadge(); tickScheduler(); showToast("✅ " + T("save"));
+        persist(); updateDocAiModeBadge(); updateGeminiSavedHint(); tickScheduler(); showToast("✅ " + T("save"));
       });
       $("btnApiTest").addEventListener("click", function () {
         state.apiKey = ($("apiKeyInput").value || "").trim() || PUB_KEY;
         state.jsonUrl = ($("apiJsonUrlInput").value || "./live_mandi.json").trim();
-        state.geminiKey = ($("geminiKeyInput").value || "").trim();
-        persist(); updateDocAiModeBadge(); syncLiveData(true);
+        var gTyped = ($("geminiKeyInput").value || "").trim();
+        if (gTyped) state.geminiKey = gTyped;
+        persist(); updateDocAiModeBadge(); updateGeminiSavedHint(); syncLiveData(true);
       });
       $("btnApiResetPub").addEventListener("click", function () {
         $("apiKeyInput").value = PUB_KEY;
