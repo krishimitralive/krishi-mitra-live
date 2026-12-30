@@ -1061,8 +1061,8 @@
           try {
             window.localStorage.removeItem("ks_live_cache_v1");
             window.localStorage.removeItem("ks_real_live_cache_v2");
-            if (k !== "ks_real_live_cache_v3") {
-              window.localStorage.removeItem("ks_real_live_cache_v3");
+            if (k !== "ks_real_live_cache_v4") {
+              window.localStorage.removeItem("ks_real_live_cache_v4");
               window.localStorage.setItem(k, str);
               return true;
             }
@@ -1075,6 +1075,7 @@
     try {
       safeStorage.remove("ks_live_cache_v1");
       safeStorage.remove("ks_real_live_cache_v2");
+      safeStorage.remove("ks_real_live_cache_v3");
     } catch (e) {}
 
     function $(id) { return document.getElementById(id); }
@@ -1159,7 +1160,7 @@
       vWatchD: mapL(["ભાવ હાલ સ્થિર છે. અડધો માલ વેચીને બાકીના માટે નજીકની મંડી સરખાવો.","भाव अभी स्थिर हैं। आधा माल बेचकर बाकी के लिए नजदीकी मंडी देखें।","Bhav abhi sthir hain. Aadha maal bechkar baaki ke liye nazdeki mandi dekhein.","Prices are currently steady. Compare nearby mandis before selling full stock.","भाव सध्या स्थिर आहेत. जवळच्या मंडीची तुलना करून निर्णय घ्या.","ਭਾਅ ਫਿਲਹਾਲ ਸਥਿਰ ਹਨ। ਨੇੜਲੀ ਮੰਡੀ ਨਾਲ ਤੁਲਨਾ ਕਰੋ।","দাম এখন স্থিতিশীল। কাছের মান্ডির সাথে তুলনা করুন।","விலை நிலையாக உள்ளது. அருகிலுள்ள மண்டியை ஒப்பிடுங்கள்.","ధరలు స్థిరంగా ఉన్నాయి. సమీప మండితో పోల్చండి.","ದರಗಳು ಸ್ಥಿರವಾಗಿವೆ. ಹತ್ತಿರದ ಮಂಡಿ ಹೋಲಿಸಿ.","വില സ്ഥിരമാണ്. അടുത്തുള്ള മണ്ടിയുമായി താരതമ്യം ചെയ്യുക.","ଦର ସ୍ଥିର ଅଛି। ନିକଟତମ ମଣ୍ଡି ତୁଳନା କରନ୍ତୁ।","দৰ স্থিৰ আছে। ওচৰৰ মণ্ডীৰ লগত তুলনা কৰক।","ریٹ فی الحال مستحکم ہیں۔ قریبی منڈی سے موازنہ کریں۔"]),
       shareBtn: mapL(["WhatsApp કાર્ડ શેર","WhatsApp कार्ड शेयर","WhatsApp Card Share","Share WhatsApp Card","WhatsApp कार्ड शेअर","WhatsApp ਕਾਰਡ ਸ਼ੇਅਰ","WhatsApp কার্ড শেয়ার","WhatsApp பகிர்","WhatsApp షేర్","WhatsApp ಹಂಚಿ","WhatsApp ഷെയർ","WhatsApp ସେୟାର","WhatsApp শ্বেয়াৰ","واٹس ایپ کارڈ شیئر"]),
       chT: mapL(["📈 ૭-દિવસનો ભાવ ટ્રેન્ડ","📈 7-दिन का भाव ट्रेंड","📈 7-Din ka Bhav Trend","📈 7-Day Price Trend","📈 ७-दिवसांचा भाव ट्रेंड","📈 7-ਦਿਨ ਦਾ ਭਾਅ ਟ੍ਰੈਂਡ","📈 ৭ দিনের দামের ধারা","📈 7-நாள் விலை போக்கு","📈 7-రోజుల ధర ట్రెండ్","📈 7-ದಿನದ ದರ ಟ್ರೆಂಡ್","📈 7-ദിവസത്തെ വില ട്രെൻഡ്","📈 ୭-ଦିନର ଦର ଟ୍ରେଣ୍ଡ","📈 ৭-দিনৰ দৰ ট্ৰেণ্ড","📈 7 دن کا ریٹ ٹرینڈ"]),
-      chS: mapL(["બિંદુ પર ટેપ કરીને ભાવ જુઓ (અસલી vs અંદાજિત)","बिंदु पर टैप करें (असली vs अनुमानित)","Point par tap karein (Real vs Est.)","Tap points to inspect (Real vs Est.)","बिंदूवर टॅप करा (खरा vs अंदाजित)","ਬਿੰਦੂ 'ਤੇ ਟੈਪ ਕਰੋ (ਅਸਲੀ vs ਅੰਦਾਜ਼ਨ)","বিন্দুতে ট্যাপ করুন (আসল vs আনুমানিক)","புள்ளியைத் தட்டவும் (உண்மை vs மதிப்பீடு)","పాయింట్‌పై నొక్కండి (అసలు vs అంచనా)","ಬಿಂದುವನ್ನು ಒತ್ತಿರಿ (ನಿಜ vs ಅಂದಾಜು)","പോയിന്റിൽ ടാപ്പ് ചെയ്യുക","ବିନ୍ଦୁରେ ଟ୍ୟାପ୍ କରନ୍ତୁ","বিন্দুত টেপ কৰক","پوائنٹ پر ٹیپ کریں (اصلی بمقابلہ تخمینی)"]),
+      chS: mapL(["બિંદુ પર ટેપ કરીને અસલી દૈનિક ભાવ જુઓ","बिंदु पर टैप करके असली दैनिक भाव देखें","Point par tap karke asli dainik bhav dekhein","Tap any point to inspect real daily price","बिंदूवर टॅप करून खरा दैनिक भाव पहा","ਬਿੰਦੂ 'ਤੇ ਟੈਪ ਕਰਕੇ ਅਸਲੀ ਰੋਜ਼ਾਨਾ ਭਾਅ ਦੇਖੋ","বিন্দুতে ট্যাপ করে আসল দৈনিক দাম দেখুন","புள்ளியைத் தட்டி உண்மையான தினசரி விலையைப் பார்க்கவும்","పాయింట్‌పై నొక్కి అసలు రోజువారీ ధర చూడండి","ಬಿಂದುವನ್ನು ಒತ್ತಿ ನಿಜವಾದ ದೈನಂದಿನ ದರ ನೋಡಿ","പോയിന്റിൽ ടാപ്പ് ചെയ്ത് യഥാർത്ഥ വില കാണുക","ବିନ୍ଦୁରେ ଟ୍ୟାପ୍ କରି ଅସଲ ଦୈନିକ ଦର ଦେଖନ୍ତୁ","বিন্দুত টেপ কৰি আচল দৈনিক দৰ চাওক","پوائنٹ پر ٹیپ کر کے اصلی روزانہ ریٹ دیکھیں"]),
       realLbl: mapL(["અસલી","असली","Real","Real","खरा","ਅਸਲੀ","আসল","உண்மை","అసలు","ನಿಜ","യഥാർത്ഥ","ଅସଲ","আচল","اصلی"]),
       estLbl: mapL(["અંદાજિત","अनुमानित","Est.","Est.","अंदाजित","ਅੰਦਾਜ਼ਨ","আনুমানিক","மதிப்பீடு","అంచనా","ಅಂದಾಜು","ഏകദേശ","ଆନୁମାନିକ","আনুমানিক","تخمینی"]),
       nbT: mapL(["🚚 નજીકની મંડી સરખામણી","🚚 नजदीकी मंडी तुलना","🚚 Nazdeki Mandi Tulna","🚚 Nearby Mandis Comparison","🚚 जवळच्या मंडीची तुलना","🚚 ਨੇੜਲੀਆਂ ਮੰਡੀਆਂ ਦੀ ਤੁਲਨਾ","🚚 কাছের মান্ডির তুলনা","🚚 அருகிலுள்ள மண்டிகள்","🚚 సమీప మండీల పోలిక","🚚 ಹತ್ತಿರದ ಮಂಡಿ ಹೋಲಿಕೆ","🚚 അടുത്തുള്ള മണ്ടികൾ","🚚 ନିକଟତମ ମଣ୍ଡି ତୁଳନା","🚚 ওচৰৰ মণ্ডী তুলনা","🚚 قریبی منڈیوں کا موازنہ"]),
@@ -1270,7 +1271,7 @@
       chgPwT: mapL(["🔐 એડમિન પાસવર્ડ બદલો","🔐 एडमिन पासवर्ड बदलें","🔐 Admin Password Badlein","🔐 Change Admin Password","🔐 एडमिन पासवर्ड बदला","🔐 ਐਡਮਿਨ ਪਾਸਵਰਡ ਬਦਲੋ","🔐 অ্যাডমিন পাসওয়ার্ড বদলান","🔐 கடவுச்சொல் மாற்று","🔐 పాస్‌వర్డ్ మార్చండి","🔐 ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿ","🔐 പാസ്‌വേഡ് മാറ്റുക","🔐 ପାସୱାର୍ଡ ବଦଳାନ୍ତୁ","🔐 পাছৱৰ্ড সলনি কৰক","🔐 ایڈمن پاس ورڈ تبدیل کریں"]),
       pwCurPh: mapL(["હાલનો પાસવર્ડ","वर्तमान पासवर्ड","Current Password","Current Password","सध्याचा पासवर्ड","ਮੌਜੂਦਾ ਪਾਸਵਰਡ","বর্তমান পাসওয়ার্ড","தற்போதைய கடவுச்சொல்","ప్రస్తుత పాస్‌వర్డ్","ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್","നിലവിലെ പാസ്‌വേഡ്","ବର୍ତ୍ତମାନର ପାସୱାର୍ଡ","বৰ্তমানৰ পাছৱৰ্ড","موجودہ پاس ورڈ"]),
       pwNewPh: mapL(["નવો પાસવર્ડ (ઓછામાં ઓછા ૪)","नया पासवर्ड (कम से कम 4)","Naya Password (min 4)","New Password (min 4)","नवीन पासवर्ड (किमान ४)","ਨਵਾਂ ਪਾਸਵਰਡ (ਘੱਟੋ-ਘੱਟ 4)","নতুন পাসওয়ার্ড (কমপক্ষে ৪)","புதிய கடவுச்சொல் (4+)","కొత్త పాస్‌వర్డ్ (4+)","ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ (4+)","പുതിയ പാസ്‌വേഡ് (4+)","ନୂଆ ପାସୱାର୍ଡ (4+)","নতুন পাছৱৰ্ড (4+)","نیا پاس ورڈ (کم از کم 4)"]),
-      pwConfPh: mapL(["નવો પાસવર્ડ ફરી લખો","नया पासवर्ड दोहराएं","Confirm New Password","Confirm New Password","नवीन पासवर्ड पुन्हा टाका","ਨਵਾਂ ਪਾਸਵਰਡ ਦੁਹਰਾਓ","নতুন পাসওয়ার্ড নিশ্চিত করুন","கடவுச்சொல் உறுதி","పాస్‌వర్డ్ నిర్ధారించండి","ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ","പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക","ପାସୱାର୍ଡ ନିଶ्चିତ କରନ୍ତୁ","পাছৱৰ্ড নিশ্চিত কৰক","نیا پاس ورڈ دوبارہ لکھیں"]),
+      pwConfPh: mapL(["નવો પાસવર્ડ ફરી લખો","नया पासवर्ड दोहराएं","Confirm New Password","Confirm New Password","नवीन पासवर्ड पुन्हा टाका","ਨਵਾਂ ਪਾਸਵਰਡ ਦੁਹਰਾਓ","নতুন পাসওয়ার্ড নিশ্চিত করুন","கடவுச்சொல் உறுதி","పాస్‌వర్డ్ నిర్ధారించండి","ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ","പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക","ପାସୱାର୍ଡ ନିଶ୍ଚିତ କରନ୍ତୁ","পাছৱৰ্ড নিশ্চিত কৰক","نیا پاس ورڈ دوبارہ لکھیں"]),
       pwUpdBtn: mapL(["પાસવર્ડ અપડેટ કરો","पासवर्ड अपडेट करें","Password Update Karein","Update Password","पासवर्ड अपडेट करा","ਪਾਸਵਰਡ ਅੱਪਡੇਟ ਕਰੋ","পাসওয়ার্ড আপডেট করুন","கடவுச்சொல் புதுப்பி","పాస్‌వర్డ్ అప్‌డేట్","ಪಾಸ್‌ವರ್ಡ್ ಅಪ್‌ಡೇಟ್","പാസ്‌വേഡ് അപ്‌ഡേറ്റ്","ପାସୱାର୍ଡ ଅପଡେଟ୍","পাছৱৰ্ড আপডেট","پاس ورڈ اپڈیٹ کریں"]),
       pwMinErr: mapL(["નવો પાસવર્ડ ઓછામાં ઓછો ૪ અક્ષરનો હોવો જોઈએ.","नया पासवर्ड कम से कम 4 अक्षरों का होना चाहिए।","Naya password kam se kam 4 akshar ka hona chahiye.","New password must be at least 4 characters.","नवीन पासवर्ड किमान ४ अक्षरांचा असावा.","ਨਵਾਂ ਪਾਸਵਰਡ ਘੱਟੋ-ਘੱਟ 4 ਅੱਖਰਾਂ ਦਾ ਹੋਵੇ।","নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।","குறைந்தது 4 எழுத்துக்கள் தேவை.","కనీసం 4 అక్షరాలు ఉండాలి.","ಕನಿಷ್ಠ 4 ಅಕ್ಷರಗಳಿರಬೇಕು.","കുറഞ്ഞത് 4 അക്ഷരങ്ങൾ വേണം.","ଅତି କମରେ ୪ ଅକ୍ଷର ହେବା ଉଚିତ।","কমপক্ষে ৪টা আখৰ হ'ব লাগিব।","نیا پاس ورڈ کم از کم 4 حروف کا ہونا چاہیے۔"]),
       pwMisErr: mapL(["બંને નવા પાસવર્ડ સરખા નથી!","दोनों नए पासवर्ड मेल नहीं खाते!","Dono naye password match nahi karte!","New passwords do not match!","दोन्ही नवीन पासवर्ड जुळत नाहीत!","ਦੋਵੇਂ ਨਵੇਂ ਪਾਸਵਰਡ ਮੇਲ ਨਹੀਂ ਖਾਂਦੇ!","নতুন পাসওয়ার্ড দুটি মেলেনি!","கடவுச்சொற்கள் பொருந்தவில்லை!","పాస్‌వర్డ్‌లు సరిపోలడం లేదు!","ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ!","പാസ്‌വേഡുകൾ പൊരുത്തപ്പെടുന്നില്ല!","ପାସୱାର୍ଡ ମେଳ ଖାଉନାହିଁ!","পাছৱৰ্ড দুটা মিল খোৱা নাই!","دونوں نئے پاس ورڈ مماثل نہیں ہیں!"]),
@@ -1469,7 +1470,7 @@
     /* ================= STATE & STORAGE RECOVERY ================= */
     var sv = {}, svCache = {}, svHist = {};
     try { sv = JSON.parse(safeStorage.get("ks_v4_state") || "{}"); } catch (e) {}
-    try { svCache = JSON.parse(safeStorage.get("ks_real_live_cache_v3") || "{}"); } catch (e) {}
+    try { svCache = JSON.parse(safeStorage.get("ks_real_live_cache_v4") || "{}"); } catch (e) {}
     try { svHist = JSON.parse(safeStorage.get("ks_real_history_v1") || "{}"); } catch (e) {}
 
     function resolveSavedApiKey() {
@@ -1619,7 +1620,7 @@
       liveRowsByState: (svCache.rowsByState && typeof svCache.rowsByState === "object") ? svCache.rowsByState : {},
       liveCropRows: (svCache.cropRows && typeof svCache.cropRows === "object") ? svCache.cropRows : {},
       liveAvailCropsByState: (svCache.availByState && typeof svCache.availByState === "object") ? svCache.availByState : {},
-      liveSrc: (svCache.byMandi && Object.keys(svCache.byMandi).length) ? "cache" : "off",
+      liveSrc: ((svCache.byMandi && Object.keys(svCache.byMandi).length) || (svCache.stateBest && Object.keys(svCache.stateBest).length)) ? "cache" : "off",
       liveTime: svCache.time || "",
       lastSyncIstDate: svCache.istDate || "",
       weather: null,
@@ -1817,7 +1818,7 @@
           var arr = state.liveStatePool[sc];
           if (Array.isArray(arr) && arr.length) slimPool[sc] = arr.slice(0, 240).map(slimRec);
         });
-        safeStorage.set("ks_real_live_cache_v3", JSON.stringify({
+        safeStorage.set("ks_real_live_cache_v4", JSON.stringify({
           byMandi: state.liveDataByMandi,
           rowsByState: state.liveRowsByState,
           availByState: state.liveAvailCropsByState,
@@ -2033,7 +2034,8 @@
     }
 
     function getHistoryCount() {
-      return getRealPointsFor(state.mandi, state.crop).length;
+      var resH = resolveLiveRec(state.mandi, state.crop);
+      return getRealPointsFor(state.mandi, state.crop, resH ? resH.histKey : "").length;
     }
 
 
@@ -2044,7 +2046,12 @@
       return "evening";
     }
 
-    function getRealPointsFor(mk, ck) {
+    function getRealPointsFor(mk, ck, prefKey) {
+      if (prefKey && Array.isArray(state.realHistory[prefKey]) && state.realHistory[prefKey].length) {
+        return state.realHistory[prefKey].slice(-7).map(function (h) {
+          return { date: String(h.date || ""), modal: safeNum(h.modal, 0) };
+        }).filter(function (p) { return p.modal > 0; });
+      }
       var gh = matchGithubEntry(mk, ck);
       if (gh && Array.isArray(gh.history_7d) && gh.history_7d.length) {
         return gh.history_7d.slice(-7).map(function (h) {
@@ -2067,18 +2074,19 @@
       return [];
     }
 
-    function computeRealMarketMetrics(mk, ck, lv) {
+    function computeRealMarketMetrics(mk, ck, lv, prefKey) {
       if (!lv || safeNum(lv.modal, 0) <= 0) return null;
       var modal = Math.round(lv.modal);
       var minP = Math.round(safeNum(lv.min, modal));
       var maxP = Math.round(safeNum(lv.max, modal));
-      var pts = getRealPointsFor(mk, ck);
+      var pts = getRealPointsFor(mk, ck, prefKey);
 
-      /* Case A: 2+ real historical days available -> true Day-over-Day % change */
+      /* Case A: 2+ real historical days available -> true Day-over-Day % change (with outlier guard against mixed old history) */
       if (pts.length >= 2) {
         var prev = pts[pts.length - 2].modal;
         var cur = modal || pts[pts.length - 1].modal;
         var pct = prev > 0 ? (((cur - prev) / prev) * 100) : 0;
+        if (Math.abs(pct) <= 55) {
         var max7 = Math.max.apply(null, pts.map(function (p) { return p.modal; }).concat([cur]));
         var verdict = "watch";
         if (pct >= 1.5 || (cur >= max7 * 0.985 && pct >= 0.4)) verdict = "sell";
@@ -2090,6 +2098,7 @@
           badgeText: (pct > 0.05 ? "▲ +" : (pct < -0.05 ? "▼ -" : "● ")) + Math.abs(pct).toFixed(1) + "%",
           verdict: verdict
         };
+        }
       }
 
       /* Case B: 1st live day only -> true position within today's official AGMARKNET Min-Max spread */
@@ -2138,28 +2147,28 @@
       return false;
     }
 
-    /* Official AGMARKNET query alternatives per crop (for exact filters[commodity] queries) */
+    /* Official AGMARKNET exact same-commodity query names (NO incompatible leaves/dal/oil/seed mixing!) */
     var CROP_AG_ALTS = {
-      cotton:      ["Cotton", "Cotton Seed"],
+      cotton:      ["Cotton"],
       wheat:       ["Wheat"],
       soybean:     ["Soyabean"],
       groundnut:   ["Groundnut", "Ground Nut Seed", "Groundnut (Split)"],
-      onion:       ["Onion", "Onion Green"],
+      onion:       ["Onion"],
       tomato:      ["Tomato"],
-      paddy:       ["Paddy(Dhan)(Common)", "Paddy(Dhan)(Basmati)", "Rice"],
+      paddy:       ["Paddy(Dhan)(Common)", "Paddy(Dhan)(Basmati)"],
       mustard:     ["Mustard", "Mustard Seed"],
-      chana:       ["Bengal Gram(Gram)(Whole)", "Kabuli Chana(Chickpeas-White)", "Bengal Gram Dal (Chana Dal)"],
-      sugarcane:   ["Sugarcane", "Gur(Jaggery)"],
+      chana:       ["Bengal Gram(Gram)(Whole)", "Kabuli Chana(Chickpeas-White)"],
+      sugarcane:   ["Sugarcane"],
       potato:      ["Potato"],
-      chilli:      ["Dry Chillies", "Green Chilli", "Chili Red"],
+      chilli:      ["Dry Chillies", "Chili Red"],
       maize:       ["Maize"],
       apple:       ["Apple"],
-      coconut:     ["Coconut", "Tender Coconut", "Copra"],
+      coconut:     ["Coconut"],
       jeera:       ["Cummin Seed(Jeera)"],
       castor:      ["Castor Seed"],
       sesame:      ["Sesamum(Sesame,Gingelly,Til)"],
       fennel:      ["Soanf"],
-      coriander:   ["Corriander seed", "Coriander(Leaves)"],
+      coriander:   ["Corriander seed"],
       garlic:      ["Garlic"],
       turmeric:    ["Turmeric", "Turmeric (raw)"],
       ginger:      ["Ginger(Green)", "Ginger(Dry)"],
@@ -2168,12 +2177,12 @@
       bajra:       ["Bajra(Pearl Millet/Cumbu)"],
       jowar:       ["Jowar(Sorghum)"],
       barley:      ["Barley (Jau)"],
-      tur:         ["Arhar (Tur/Red Gram)(Whole)", "Arhar Dal(Tur Dal)"],
-      moong:       ["Green Gram (Moong)(Whole)", "Green Gram Dal (Moong Dal)"],
-      urad:        ["Black Gram (Urd Beans)(Whole)", "Black Gram Dal (Urd Dal)"],
-      masoor:      ["Lentil (Masur)(Whole)", "Masur Dal"],
-      banana:      ["Banana", "Banana - Green"],
-      mango:       ["Mango", "Mango (Raw-Ripe)"],
+      tur:         ["Arhar (Tur/Red Gram)(Whole)"],
+      moong:       ["Green Gram (Moong)(Whole)"],
+      urad:        ["Black Gram (Urd Beans)(Whole)"],
+      masoor:      ["Lentil (Masur)(Whole)"],
+      banana:      ["Banana"],
+      mango:       ["Mango"],
       pomegranate: ["Pomegranate"],
       brinjal:     ["Brinjal"],
       bhindi:      ["Bhindi(Ladies Finger)"],
@@ -2183,26 +2192,26 @@
     };
 
     var CROP_AG_RULES = [
-      { id:"cotton",      inc:["cotton","kapas"], exc:["seed","oil","cake","yarn"], sec:["cotton seed"] },
+      { id:"cotton",      inc:["cotton","kapas"], exc:["seed","oil","cake","yarn"], sec:[] },
       { id:"wheat",       inc:["wheat"], exc:["atta","flour","bran","daliya","maida","sooji"], sec:[] },
       { id:"soybean",     inc:["soyabean","soybean"], exc:["oil","cake","meal"], sec:[] },
-      { id:"groundnut",   inc:["groundnut","ground nut","peanut","mungfali"], exc:["oil","cake"], sec:["ground nut seed"] },
-      { id:"onion",       inc:["onion"], exc:["green","seed","leaf","leaves","spring"], sec:["onion green"] },
+      { id:"groundnut",   inc:["groundnut","ground nut","peanut","mungfali"], exc:["oil","cake"], sec:[] },
+      { id:"onion",       inc:["onion"], exc:["green","seed","leaf","leaves","spring"], sec:[] },
       { id:"tomato",      inc:["tomato"], exc:["sauce","paste"], sec:[] },
-      { id:"paddy",       inc:["paddy","dhan"], exc:["husk","bran","straw"], sec:["rice"] },
+      { id:"paddy",       inc:["paddy","dhan"], exc:["husk","bran","straw"], sec:[] },
       { id:"mustard",     inc:["mustard","rapeseed","sarson","raya"], exc:["oil","cake","leaf","leaves","saag"], sec:[] },
-      { id:"chana",       inc:["bengal gram","chana","kabuli chana","gram(whole)"], exc:["dal","flour","besan","green gram","black gram","red gram","raw","chholia"], sec:["bengal gram dal","chana dal","gram raw"] },
-      { id:"sugarcane",   inc:["sugarcane","ganna"], exc:["juice","jaggery","gur"], sec:["gur(jaggery)","jaggery"] },
+      { id:"chana",       inc:["bengal gram","chana","kabuli chana","gram(whole)"], exc:["dal","flour","besan","green gram","black gram","red gram","raw","chholia"], sec:[] },
+      { id:"sugarcane",   inc:["sugarcane","ganna"], exc:["juice","jaggery","gur"], sec:[] },
       { id:"potato",      inc:["potato"], exc:["sweet"], sec:[] },
-      { id:"chilli",      inc:["dry chillies","dry chilli","red chilli","chilli red","chili red"], exc:["green","capsicum","powder"], sec:["green chilli","green chillies"] },
-      { id:"maize",       inc:["maize","makka"], exc:["flour","oil","starch","green"], sec:["sweet corn"] },
+      { id:"chilli",      inc:["dry chillies","dry chilli","red chilli","chilli red","chili red"], exc:["green","capsicum","powder"], sec:[] },
+      { id:"maize",       inc:["maize","makka"], exc:["flour","oil","starch","green"], sec:[] },
       { id:"apple",       inc:["apple"], exc:["custard","wood","pine","star","rose","cashew"], sec:[] },
-      { id:"coconut",     inc:["coconut"], exc:["oil","cake","tender","copra"], sec:["tender coconut","copra"] },
+      { id:"coconut",     inc:["coconut"], exc:["oil","cake","tender","copra"], sec:[] },
       { id:"jeera",       inc:["cummin","cumin","jeera"], exc:["black","powder"], sec:[] },
       { id:"castor",      inc:["castor"], exc:["oil","cake"], sec:[] },
       { id:"sesame",      inc:["sesamum","sesame","gingelly","til("], exc:["oil","cake"], sec:[] },
       { id:"fennel",      inc:["soanf","saunf","sounf","fennel"], exc:["powder"], sec:[] },
-      { id:"coriander",   inc:["corriander seed","coriander seed","coriander(seed)","dhaniya"], exc:["leaf","leaves","green","powder"], sec:["coriander(leaves)","corriander(leaves)"] },
+      { id:"coriander",   inc:["corriander seed","coriander seed","coriander(seed)","dhaniya"], exc:["leaf","leaves","green","powder"], sec:[] },
       { id:"garlic",      inc:["garlic"], exc:["green","paste","powder"], sec:[] },
       { id:"turmeric",    inc:["turmeric","haldi"], exc:["powder"], sec:[] },
       { id:"ginger",      inc:["ginger"], exc:["powder"], sec:[] },
@@ -2211,12 +2220,12 @@
       { id:"bajra",       inc:["bajra","pearl millet","cumbu"], exc:["flour"], sec:[] },
       { id:"jowar",       inc:["jowar","sorghum"], exc:["flour"], sec:[] },
       { id:"barley",      inc:["barley","jau"], exc:["flour"], sec:[] },
-      { id:"tur",         inc:["arhar","red gram","pigeon pea","tur/red"], exc:["dal"], sec:["arhar dal","tur dal"] },
-      { id:"moong",       inc:["green gram","moong","mung"], exc:["dal"], sec:["green gram dal","moong dal"] },
-      { id:"urad",        inc:["black gram","urd","urad"], exc:["dal"], sec:["black gram dal","urd dal","urad dal"] },
-      { id:"masoor",      inc:["lentil","masur","masoor"], exc:["dal"], sec:["masur dal","masoor dal"] },
-      { id:"banana",      inc:["banana"], exc:["green","leaf","leaves","flower","stem"], sec:["banana - green","banana green"] },
-      { id:"mango",       inc:["mango"], exc:["raw","pickle","pulp"], sec:["mango (raw","raw mango"] },
+      { id:"tur",         inc:["arhar","red gram","pigeon pea","tur/red"], exc:["dal"], sec:[] },
+      { id:"moong",       inc:["green gram","moong","mung"], exc:["dal"], sec:[] },
+      { id:"urad",        inc:["black gram","urd","urad"], exc:["dal"], sec:[] },
+      { id:"masoor",      inc:["lentil","masur","masoor"], exc:["dal"], sec:[] },
+      { id:"banana",      inc:["banana"], exc:["green","leaf","leaves","flower","stem"], sec:[] },
+      { id:"mango",       inc:["mango"], exc:["raw","pickle","pulp"], sec:[] },
       { id:"pomegranate", inc:["pomegranate","anar"], exc:[], sec:[] },
       { id:"brinjal",     inc:["brinjal","eggplant"], exc:[], sec:[] },
       { id:"bhindi",      inc:["bhindi","ladies finger","okra"], exc:[], sec:[] },
@@ -2233,9 +2242,7 @@
       if (low === "tur" || low === "arhar") return { id: "tur", prio: 2 };
       if (low === "coriander" || low === "corriander") return { id: "coriander", prio: 2 };
       if (low === "chilli" || low === "chillies") return { id: "chilli", prio: 2 };
-      if (low === "rice") return { id: "paddy", prio: 1 };
 
-      /* Pass 1: Primary whole-crop match (prio=2) */
       for (var i = 0; i < CROP_AG_RULES.length; i++) {
         var r = CROP_AG_RULES[i];
         var hit = false;
@@ -2248,15 +2255,6 @@
           if (low.indexOf(r.exc[k]) >= 0) { blocked = true; break; }
         }
         if (!blocked) return { id: r.id, prio: 2 };
-      }
-
-      /* Pass 2: Secondary variant match (prio=1, e.g. Green Chilli, Banana - Green, Rice, Coriander Leaves, Dal) */
-      for (var i2 = 0; i2 < CROP_AG_RULES.length; i2++) {
-        var r2 = CROP_AG_RULES[i2];
-        if (!r2.sec || !r2.sec.length) continue;
-        for (var s = 0; s < r2.sec.length; s++) {
-          if (low.indexOf(r2.sec[s]) >= 0) return { id: r2.id, prio: 1 };
-        }
       }
       return { id: "", prio: 0 };
     }
@@ -2345,6 +2343,107 @@
     };
 
     var EXTRA_PLACES = {
+      "damnagar": { gu:"દામનગર", hi:"दामनगर", mr:"दामनगर" },
+      "lathi": { gu:"લાઠી", hi:"लाठी", mr:"लाठी" },
+      "rajula": { gu:"રાજુલા", hi:"राजुला", mr:"राजुला" },
+      "jafrabad": { gu:"જાફરાબાદ", hi:"जाफराबाद", mr:"जाफराबाद" },
+      "khambha": { gu:"ખાંભા", hi:"खांभा", mr:"खांभा" },
+      "upleta": { gu:"ઉપલેટા", hi:"उपलेटा", mr:"उपलेटा" },
+      "jamkandorna": { gu:"જામકંડોરણા", hi:"जामकंडोरणा", mr:"जामकंडोरणा" },
+      "paddhari": { gu:"પડધરી", hi:"पडधरी", mr:"पडधरी" },
+      "lodhika": { gu:"લોધિકા", hi:"लोधिका", mr:"लोधिका" },
+      "gadhada": { gu:"ગઢડા", hi:"गढडा", mr:"गढडा" },
+      "barwala": { gu:"બરવાળા", hi:"बरवाला", mr:"बरवाला" },
+      "ranpur": { gu:"રાણપુર", hi:"राणपुर", mr:"राणपूर" },
+      "tankara": { gu:"ટંકારા", hi:"टंकारा", mr:"टंकारा" },
+      "dhrol": { gu:"ધ્રોલ", hi:"ध्रोल", mr:"ध्रोल" },
+      "jodiya": { gu:"જોડિયા", hi:"जोडिया", mr:"जोडिया" },
+      "jamjodhpur": { gu:"જામજોધપુર", hi:"जामजोधपुर", mr:"जामजोधपूर" },
+      "lalpur": { gu:"લાલપુર", hi:"लालपुर", mr:"लालपूर" },
+      "bhanvad": { gu:"ભાણવડ", hi:"भाणवड", mr:"भाणवड" },
+      "kalyanpur": { gu:"કલ્યાણપુર", hi:"कल्याणपुर", mr:"कल्याणपूर" },
+      "kutiyana": { gu:"કુતિયાણા", hi:"कुतियाणा", mr:"कुतियाणा" },
+      "ranavav": { gu:"રાણાવાવ", hi:"राणावाव", mr:"राणावाव" },
+      "vanthali": { gu:"વંથલી", hi:"वंथली", mr:"वंथली" },
+      "mendarda": { gu:"મેંદરડા", hi:"मेंदरडा", mr:"मेंदरडा" },
+      "bhesan": { gu:"ભેંસાણ", hi:"भेंसाण", mr:"भेंसाण" },
+      "talala": { gu:"તાલાળા", hi:"तालाला", mr:"तालाळा" },
+      "sutrapada": { gu:"સુત્રાપાડા", hi:"सुत्रापाडा", mr:"सुत्रापाडा" },
+      "sayla": { gu:"સાયલા", hi:"सायला", mr:"सायला" },
+      "muli": { gu:"મૂળી", hi:"मूली", mr:"मुळी" },
+      "chuda": { gu:"ચુડા", hi:"चुडा", mr:"चुडा" },
+      "lakhtar": { gu:"લખતર", hi:"लखतर", mr:"लखतर" },
+      "patdi": { gu:"પાટડી", hi:"पाटडी", mr:"पाटडी" },
+      "dasada": { gu:"દસાડા", hi:"दसाडा", mr:"दसाडा" },
+      "mandal": { gu:"માંડલ", hi:"मांडल", mr:"मांडल" },
+      "dhandhuka": { gu:"ધંધુકા", hi:"धंधुका", mr:"धंधुका" },
+      "dehgam": { gu:"દહેગામ", hi:"दहेगाम", mr:"दहेगाम" },
+      "kheralu": { gu:"ખેરાલુ", hi:"खेरालु", mr:"खेरालु" },
+      "vadnagar": { gu:"વડનગર", hi:"वडनगर", mr:"वडनगर" },
+      "becharaji": { gu:"બેચરાજી", hi:"बेचराजी", mr:"बेचराजी" },
+      "chanasma": { gu:"ચાણસ્મા", hi:"चाणस्मा", mr:"चाणस्मा" },
+      "sami": { gu:"સમી", hi:"समी", mr:"समी" },
+      "vav": { gu:"વાવ", hi:"वाव", mr:"वाव" },
+      "diyodar": { gu:"દિયોદર", hi:"दियोदर", mr:"दियोदर" },
+      "kankrej": { gu:"કાંકરેજ", hi:"कांकरेज", mr:"कांकरेज" },
+      "danta": { gu:"દાંતા", hi:"दांता", mr:"दांता" },
+      "vadgam": { gu:"વડગામ", hi:"वडगाम", mr:"वडगाम" },
+      "idar": { gu:"ઇડર", hi:"इडर", mr:"इडर" },
+      "prantij": { gu:"પ્રાંતિજ", hi:"प्रांतिज", mr:"प्रांतिज" },
+      "talod": { gu:"તલોદ", hi:"तलोद", mr:"तलोद" },
+      "khedbrahma": { gu:"ખેડબ્રહ્મા", hi:"खेडब्रह्मा", mr:"खेडब्रह्मा" },
+      "vijaynagar": { gu:"વિજયનગર", hi:"विजयनगर", mr:"विजयनगर" },
+      "vadali": { gu:"વડાલી", hi:"वडाली", mr:"वडाली" },
+      "bayad": { gu:"બાયડ", hi:"बायड", mr:"बायड" },
+      "dhansura": { gu:"ધનસુરા", hi:"धनसुरा", mr:"धनसुरा" },
+      "malpur": { gu:"માલપુર", hi:"मालपुर", mr:"मालपूर" },
+      "meghraj": { gu:"મેઘરજ", hi:"मेघरज", mr:"मेघरज" },
+      "bhiloda": { gu:"ભિલોડા", hi:"भिलोडा", mr:"भिलोडा" },
+      "kapadvanj": { gu:"કપડવંજ", hi:"कपडवंज", mr:"कपडवंज" },
+      "kathlal": { gu:"કઠલાલ", hi:"कठलाल", mr:"कठलाल" },
+      "mahudha": { gu:"મહુધા", hi:"महुधा", mr:"महुधा" },
+      "matar": { gu:"માતર", hi:"मातर", mr:"मातर" },
+      "mehmedabad": { gu:"મહેમદાવાદ", hi:"महेमदाबाद", mr:"महेमदाबाद" },
+      "thasra": { gu:"ઠાસરા", hi:"ठासरा", mr:"ठासरा" },
+      "umreth": { gu:"ઉમરેઠ", hi:"उमरेठ", mr:"उमरेठ" },
+      "sojitra": { gu:"સોજિત્રા", hi:"सोजित्रा", mr:"सोजित्रा" },
+      "tarapur": { gu:"તારાપુર", hi:"तारापुर", mr:"तारापूर" },
+      "savli": { gu:"સાવલી", hi:"सावली", mr:"सावली" },
+      "waghodia": { gu:"વાઘોડિયા", hi:"वाघोडिया", mr:"वाघोडिया" },
+      "shinor": { gu:"શિનોર", hi:"शिनोर", mr:"शिनोर" },
+      "halol": { gu:"હાલોલ", hi:"हालोल", mr:"हालोल" },
+      "shehra": { gu:"શહેરા", hi:"शहेरा", mr:"शहेरा" },
+      "lunawada": { gu:"લુણાવાડા", hi:"लुणावाडा", mr:"लुणावाडा" },
+      "santrampur": { gu:"સંતરામપુર", hi:"संतरामपुर", mr:"संतरामपूर" },
+      "balasinor": { gu:"બાલાસિનોર", hi:"बालासिनोर", mr:"बालासिनोर" },
+      "jhalod": { gu:"ઝાલોદ", hi:"झालोद", mr:"झालोद" },
+      "limkheda": { gu:"લીમખેડા", hi:"लीमखेडा", mr:"लीमखेडा" },
+      "bodeli": { gu:"બોડેલી", hi:"बोडेली", mr:"बोडेली" },
+      "chhota udepur": { gu:"છોટા ઉદેપુર", hi:"छोटा उदेपुर", mr:"छोटा उदेपूर" },
+      "jambusar": { gu:"જંબુસર", hi:"जंबुसर", mr:"जंबुसर" },
+      "amod": { gu:"આમોદ", hi:"आमोद", mr:"आमोद" },
+      "hansot": { gu:"હાંસોટ", hi:"हांसोट", mr:"हांसोट" },
+      "jhagadia": { gu:"ઝઘડિયા", hi:"झघडिया", mr:"झघडिया" },
+      "valia": { gu:"વાલિયા", hi:"वालिया", mr:"वालिया" },
+      "rajpipla": { gu:"રાજપીપળા", hi:"राजपीपला", mr:"राजपीपळा" },
+      "kamrej": { gu:"કામરેજ", hi:"कामरेज", mr:"कामरेज" },
+      "olpad": { gu:"ઓલપાડ", hi:"ओलपाड", mr:"ओलपाड" },
+      "mandvi": { gu:"માંડવી", hi:"मांडवी", mr:"मांडवी" },
+      "palsana": { gu:"પલસાણા", hi:"पलसाणा", mr:"पलसाणा" },
+      "songadh": { gu:"સોનગઢ", hi:"सोनगढ़", mr:"सोनगड" },
+      "valod": { gu:"વાલોડ", hi:"वालोड", mr:"वालोड" },
+      "gandevi": { gu:"ગણદેવી", hi:"गणदेवी", mr:"गणदेवी" },
+      "chikhli": { gu:"ચીખલી", hi:"चिखली", mr:"चिखली" },
+      "vansda": { gu:"વાંસદા", hi:"वांसदा", mr:"वांसदा" },
+      "vapi": { gu:"વાપી", hi:"वापी", mr:"वापी" },
+      "pardi": { gu:"પારડી", hi:"पारडी", mr:"पारडी" },
+      "dharampur": { gu:"ધરમપુર", hi:"धरमपुर", mr:"धरमपूर" },
+      "umargam": { gu:"ઉમરગામ", hi:"उमरगाम", mr:"उमरगाम" },
+      "gandhidham": { gu:"ગાંધીધામ", hi:"गांधीधाम", mr:"गांधीधाम" },
+      "mundra": { gu:"મુન્દ્રા", hi:"मुंद्रा", mr:"मुंद्रा" },
+      "bhachau": { gu:"ભચાઉ", hi:"भचाऊ", mr:"भचाऊ" },
+      "rapar": { gu:"રાપર", hi:"रापर", mr:"रापर" },
+      "nakhatrana": { gu:"નખત્રાણા", hi:"नखत्राणा", mr:"नखत्राणा" },
       "porbandar": { gu:"પોરબંદર", hi:"पोरबंदर", mr:"पोरबंदर" },
       "vijapur": { gu:"વિજાપુર", hi:"विजापुर", mr:"विजापूर" },
       "gojjariya": { gu:"ગોઝારિયા", hi:"गोज़ारिया", mr:"गोजारिया" },
@@ -2512,6 +2611,14 @@
       "desi": mapL(["દેશી","देसी","Desi","Desi","देशी","ਦੇਸੀ","দেশি","நாட்டு","దేశీ","ದೇಸಿ","നാടൻ","ଦେଶୀ","দেশী","دیسی"]),
       "hybrid": mapL(["હાઇબ્રિડ","हाइब्रिड","Hybrid","Hybrid","हायब्रीड","ਹਾਈਬ੍ਰਿਡ","হাইব্রিড","ஹைப்ரிட்","హైబ్రిడ్","ಹೈಬ್ರಿಡ್","ഹൈബ്രിഡ്","ହାଇବ୍ରିଡ୍","হাইব্ৰিড","ہائبرڈ"]),
       "faq": mapL(["સામાન્ય (FAQ)","सामान्य (FAQ)","FAQ","FAQ","सामान्य (FAQ)","ਆਮ (FAQ)","সাধারণ (FAQ)","FAQ","FAQ","FAQ","FAQ","FAQ","FAQ","عام (FAQ)"]),
+      "coriander": { gu:"ધાણા", hi:"धनिया", mr:"धणे" },
+      "corriander": { gu:"ધાણા", hi:"धनिया", mr:"धणे" },
+      "deshi": { gu:"દેશી", hi:"देशी", mr:"देशी" },
+      "super": { gu:"સુપર", hi:"सुपर", mr:"सुपर" },
+      "average": { gu:"સામાન્ય", hi:"सामान्य", mr:"सामान्य" },
+      "fine": { gu:"ઝીણા / ફાઇન", hi:"बारीक / फाइन", mr:"फाइन" },
+      "coarse": { gu:"જાડા", hi:"मोटा", mr:"जाड" },
+      "big": { gu:"મોટા", hi:"बड़ा", mr:"मोठा" },
       "lokwan": { gu:"લોકવન", hi:"लोकवन", mr:"लोकवन" },
       "sharbati": { gu:"શરબતી", hi:"शरबती", mr:"शरबती" },
       "mill quality": { gu:"મિલ ક્વોલિટી", hi:"मिल क्वालिटी", mr:"मिल क्वालिटी" },
@@ -2590,7 +2697,7 @@
         if (cm) {
           var ck = cm[0], cChar = cm[1];
           i += ck.length;
-          if ((ck === "n" || ck === "m") && i < len && matchCons(i) && out.length > 0 && !matchVow(i)) {
+          if (((ck === "n" && /[kgcjtdnpbsz]/.test(low[i])) || (ck === "m" && /[pbf]/.test(low[i]))) && i < len && out.length > 0 && !matchVow(i)) {
             if (low[i] !== ck) { out += ANUSVARA; continue; }
           }
           var vm = matchVow(i);
@@ -2824,16 +2931,26 @@
           }).filter(function (x) { return x.modal > 0; });
           if (!cleanPts.length) return;
 
+          function mergeHistSeries(targetKey, ptsArr) {
+            var prevArr = Array.isArray(state.realHistory[targetKey]) ? state.realHistory[targetKey] : [];
+            var byDt = {};
+            prevArr.forEach(function (x) { if (x && x.date && safeNum(x.modal, 0) > 0) byDt[x.date] = x; });
+            ptsArr.forEach(function (x) {
+              if (!x || !x.date || safeNum(x.modal, 0) <= 0) return;
+              if (!byDt[x.date] || x.modal >= safeNum(byDt[x.date].modal, 0)) byDt[x.date] = x;
+            });
+            state.realHistory[targetKey] = Object.keys(byDt).sort().slice(-7).map(function (dk) { return byDt[dk]; });
+          }
           if (parts[0].indexOf("state:") === 0) {
             var stRaw = parts[0].slice(6).trim().toLowerCase();
             var stC = EXTRA_STATES_MAP[stRaw];
-            if (stC) state.realHistory["st_" + stC + "__" + ckH] = cleanPts;
+            if (stC) mergeHistSeries("st_" + stC + "__" + ckH, cleanPts);
             return;
           }
           var mNormH = normText(parts[0]);
           if (!mNormH || mNormH.length < 3) return;
           var mkH = mandiKeys.find(function (mk) { return placeMatches(mNormH, mk); });
-          if (mkH) state.realHistory[mkH + "__" + ckH] = cleanPts;
+          if (mkH) mergeHistSeries(mkH + "__" + ckH, cleanPts);
         });
         persistHistory();
       }
@@ -2864,7 +2981,7 @@
         var url = candidates[i];
         try {
           var sep = url.indexOf("?") >= 0 ? "&" : "?";
-          var r = await fetchWithTimeout(url + sep + "t=" + Date.now(), 6500);
+          var r = await fetchWithTimeout(url + sep + "t=" + Date.now(), 15000);
           if (!r.ok) continue;
           var j = await r.json();
           if (!j) continue;
@@ -3103,12 +3220,12 @@
         }
 
         if (gotAnyDirect) {
-          state.liveSrc = "live";
-          state.liveTime = getIstDateStr() + " " + getIstTimeStr();
+          state.liveSrc = ghOk ? "github" : "live";
+          if (!ghOk) state.liveTime = getIstDateStr() + " " + getIstTimeStr();
           state.lastSyncIstDate = getIstDateStr();
           persistCache();
-          if (diag) { diag.style.display = "block"; diag.textContent = "✅ " + T("srcAg") + " (" + agState + ")"; }
-          if (manual) showToast("✅ " + T("srcAg") + " • " + STATES[stCode][state.lang]);
+          if (diag) { diag.style.display = "block"; diag.textContent = "✅ " + (ghOk ? T("srcGh") : T("srcAg")) + " (" + agState + ")"; }
+          if (manual) showToast("✅ " + (ghOk ? T("srcGh") : T("srcAg")) + " • " + STATES[stCode][state.lang]);
         } else if (ghOk) {
           if (diag) { diag.style.display = "block"; diag.textContent = "✅ " + T("srcGh") + " — " + state.liveTime; }
           if (manual) showToast("✅ " + T("srcGh"));
@@ -3216,6 +3333,7 @@
         b.addEventListener("click", function () {
           state.mandi = b.getAttribute("data-mk");
           state.stFilter = "ALL";
+          state.dayIdx = 6;
           $("mandiSearch").value = "";
           persist(); renderAll(); loadWeather(); syncLiveData(false);
         });
@@ -3330,7 +3448,7 @@
       var lv = resolved ? resolved.rec : null;
       var price = lv ? Math.round(lv.modal) : null;
       var hasLive = price !== null && lv !== null;
-      var metrics = hasLive ? computeRealMarketMetrics(state.mandi, state.crop, lv) : null;
+      var metrics = hasLive ? computeRealMarketMetrics(state.mandi, state.crop, lv, resolved.histKey) : null;
 
       var displayMandiLabel = MANDIS[state.mandi].n[state.lang];
       if (hasLive && resolved.matchType !== "exact" && lv.marketName) {
@@ -3416,7 +3534,8 @@
     }
 
     function render7DayChart(todayPrice) {
-      var rawPts = getRealPointsFor(state.mandi, state.crop);
+      var curResCh = resolveLiveRec(state.mandi, state.crop);
+      var rawPts = getRealPointsFor(state.mandi, state.crop, curResCh ? curResCh.histKey : "");
       var pts = rawPts.map(function (h) {
         var dStr = String(h.date || "");
         var lbl = dStr.length >= 10 ? dStr.slice(5) : dStr.slice(0, 5);
@@ -3433,7 +3552,10 @@
         $("chartTooltip").innerHTML = "<span>📊 0 / 7 " + escHtml(T("days")) + "</span><strong>--</strong>";
         return;
       }
-      if (todayPrice && pts.length) pts[pts.length - 1].val = todayPrice;
+      if (todayPrice && pts.length) {
+        pts[pts.length - 1].val = todayPrice;
+        pts = pts.filter(function (p) { return p.val >= todayPrice * 0.35 && p.val <= todayPrice * 2.8; });
+      }
 
       var W = 340, H = 155, padL = 44, padR = 16, padT = 18, padB = 26;
       var vals = pts.map(function (p) { return p.val; });
@@ -4091,7 +4213,7 @@
           ? MANDIS[state.mandi].n[state.lang]
           : (localizePlace(lvRec.marketName || "") + " (" + STATES[curStCode][state.lang] + ")");
         var dDisp = formatAgDisplayDate(lvRec.date);
-        var met = computeRealMarketMetrics(state.mandi, ck, lvRec);
+        var met = computeRealMarketMetrics(state.mandi, ck, lvRec, resCk.histKey);
         var refBase = safeNum(CROPS[ck].base, lvRec.modal);
         var vsRef = refBase > 0 ? (((lvRec.modal - refBase) / refBase) * 100) : 0;
         var score = (met && met.pct !== null) ? met.pct : vsRef;
@@ -4141,7 +4263,8 @@
         : (MANDIS[state.mandi].n[state.lang] + " — " + CROPS[state.crop].n[state.lang] + ": " + T("noArrTitle"));
       $("voiceReplyBox").style.display = "block";
       $("voiceReplyBox").textContent = "🔊 " + ans;
-      persist(); renderAll(); speakText(ans);
+      state.dayIdx = 6;
+      persist(); renderAll(); loadWeather(); syncLiveData(false); speakText(ans);
     }
 
     function drawShareCard() {
@@ -4169,7 +4292,7 @@
       ctx.fillStyle = "#14532d"; ctx.font = "bold 22px system-ui, sans-serif";
       ctx.fillText($("verdictHead").textContent, 46, 350);
       ctx.fillStyle = "#64748b"; ctx.font = "600 17px system-ui, sans-serif";
-      ctx.fillText("📅 " + (lv.date || state.liveTime || getIstDateStr()) + "   •   ⛅ " + (state.weather ? state.weather.temp + "°C" : ""), 30, 412);
+      ctx.fillText("📅 " + (formatAgDisplayDate(lv.date) || lv.date || state.liveTime || getIstDateStr()) + "   •   ⛅ " + (state.weather ? state.weather.temp + "°C" : ""), 30, 412);
       return true;
     }
 
@@ -4178,7 +4301,8 @@
       var p = sr ? Math.round(sr.rec.modal) : null;
       if (p === null) return "🌾 " + T("app") + "\n📍 " + MANDIS[state.mandi].n[state.lang] + "\n" + T("noArrTitle");
       var loc = (sr.matchType !== "exact" && sr.rec.marketName) ? localizePlace(sr.rec.marketName) : MANDIS[state.mandi].n[state.lang];
-      return "🌾 " + T("app") + "\n📍 " + loc + "\n" + CROPS[state.crop].ic + " " + CROPS[state.crop].n[state.lang] + ": " + formatINR(p) + " / " + T("qtl") + "\n" + $("verdictHead").textContent;
+      var sDt = formatAgDisplayDate(sr.rec.date) || sr.rec.date || "";
+      return "🌾 " + T("app") + "\n📍 " + loc + (sDt ? " • 📅 " + sDt : "") + "\n" + CROPS[state.crop].ic + " " + CROPS[state.crop].n[state.lang] + ": " + formatINR(p) + " / " + T("qtl") + "\n" + $("verdictHead").textContent;
     }
 
     function copyTextSafe(txt) {
@@ -4212,7 +4336,7 @@
         $("mandiSearch").value = "";
         if (state.stFilter !== "ALL" && MANDIS[state.mandi].st !== state.stFilter) {
           var firstMandi = Object.keys(MANDIS).find(function (mk) { return MANDIS[mk].st === state.stFilter; });
-          if (firstMandi) state.mandi = firstMandi;
+          if (firstMandi) { state.mandi = firstMandi; state.dayIdx = 6; }
         }
         persist();
         renderAll();
@@ -4221,7 +4345,7 @@
       });
       $("mandiSearch").addEventListener("input", populateMandiSelect);
       $("mandiSelect").addEventListener("change", function (e) {
-        if (MANDIS[e.target.value]) { state.mandi = e.target.value; persist(); renderAll(); loadWeather(); syncLiveData(false); }
+        if (MANDIS[e.target.value]) { state.mandi = e.target.value; state.dayIdx = 6; persist(); renderAll(); loadWeather(); syncLiveData(false); }
       });
 
       function toggleHeader() { state.collapsed = !state.collapsed; persist(); renderHeaderControls(); }
@@ -4245,7 +4369,7 @@
             var d = haversineKm(pos.coords.latitude, pos.coords.longitude, MANDIS[k].lat, MANDIS[k].lon);
             if (d < minD) { minD = d; best = k; }
           });
-          state.mandi = best; state.stFilter = "ALL"; persist();
+          state.mandi = best; state.stFilter = "ALL"; state.dayIdx = 6; persist();
           $("gpsStatusMsg").textContent = "✅ " + T("gpsOk") + ": " + MANDIS[best].n[state.lang] + " (" + minD + " km)";
           renderAll(); loadWeather(); syncLiveData(false);
         }, function () { $("gpsStatusMsg").textContent = T("gpsErr"); }, { timeout: 6000 });
