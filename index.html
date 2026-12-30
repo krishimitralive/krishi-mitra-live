@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="gu" dir="ltr">
 <head>
@@ -189,6 +188,15 @@
       cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
     }
     .crop-pill.active { background: var(--g800); color: #ffffff; border-color: var(--g800); box-shadow: 0 3px 10px rgba(22, 101, 52, 0.25); }
+
+    .crop-svg {
+      width: 1.2em; height: 1.2em; display: inline-block;
+      vertical-align: -0.22em; flex-shrink: 0;
+    }
+    .slot-note {
+      font-size: 0.68rem; font-weight: 700; color: var(--subtle);
+      text-align: center; margin: -6px 0 10px;
+    }
 
     /* 3-Slot Switcher */
     .slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
@@ -567,6 +575,7 @@
             <button type="button" class="slot-btn" data-slot="noon" id="slotNoon"></button>
             <button type="button" class="slot-btn" data-slot="evening" id="slotEvening"></button>
           </div>
+          <div class="slot-note" id="slotScheduleNote"></div>
           <div class="hero-top">
             <div>
               <div style="font-size:0.84rem;font-weight:800;color:var(--muted);" id="heroCropMandi"></div>
@@ -1004,7 +1013,7 @@
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
-    function safeNum(v, fb) { var n = Number(v); return isFinite(n) ? n : (fb || 0); }
+    function safeNum(v, fb) { if (v == null || v === "") return fb || 0; var n = typeof v === "string" ? Number(v.replace(/,/g, "").trim()) : Number(v); return isFinite(n) ? n : (fb || 0); }
     function formatINR(v) {
       var n = Math.round(safeNum(v, 0));
       try { return "₹" + n.toLocaleString("en-IN"); } catch (e) { return "₹" + n; }
@@ -1202,7 +1211,17 @@
       chartEmpty: mapL(["📈 પ્રથમ લાઇવ સિંક પછી અસલી ૭-દિવસનો ચાર્ટ દેખાશે","📈 पहले लाइव सिंक के बाद असली 7-दिन का चार्ट दिखेगा","📈 Pehle live sync ke baad asli 7-din ka chart dikhega","📈 Real 7-day chart will appear after first live sync","📈 पहिल्या लाइव्ह सिंकनंतर खरा चार्ट दिसेल","📈 ਪਹਿਲੇ ਲਾਈਵ ਸਿੰਕ ਤੋਂ ਬਾਅਦ ਅਸਲੀ ਚਾਰਟ ਦਿਖੇਗਾ","📈 প্রথম লাইভ সিঙ্কের পর আসল চার্ট দেখা যাবে","📈 முதல் நேரடி புதுப்பிப்புக்குப் பிறகு உண்மையான வரைபடம் தோன்றும்","📈 మొదటి లైవ్ సింక్ తర్వాత అసలు చార్ట్ కనిపిస్తుంది","📈 ಮೊದಲ ಲೈವ್ ಸಿಂಕ್ ನಂತರ ನಿಜವಾದ ಚಾರ್ಟ್ ಕಾಣಿಸುತ್ತದೆ","📈 ആദ്യ ലൈവ് സിങ്കിന് ശേഷം യഥാർത്ഥ ചാർട്ട് കാണാം","📈 ପ୍ରଥମ ଲାଇଭ୍ ସିଙ୍କ ପରେ ଅସଲ ଚାର୍ଟ ଦେଖାଯିବ","📈 প্ৰথম লাইভ ছিংকৰ পিছত আচল চাৰ্ট দেখা যাব","📈 پہلے لائیو سنک کے بعد اصلی 7 دن کا چارٹ نظر آئے گا"]),
       noLiveShare: mapL(["આ પાકનો લાઇવ ભાવ ઉપલબ્ધ નથી","इस फसल का लाइव भाव उपलब्ध नहीं है","Is fasal ka live bhav uplabdh nahi hai","No live price available to share","या पिकाचा लाइव्ह भाव उपलब्ध नाही","ਇਸ ਫ਼ਸਲ ਦਾ ਲਾਈਵ ਭਾਅ ਉਪਲਬਧ ਨਹੀਂ","এই ফসলের লাইভ দাম উপলব্ধ নয়","இந்த பயிருக்கு நேரடி விலை இல்லை","ఈ పంటకు లైవ్ ధర అందుబాటులో లేదు","ಈ ಬೆಳೆಗೆ ಲೈವ್ ದರ ಲಭ್ಯವಿಲ್ಲ","ഈ വിളയുടെ ലൈവ് വില ലഭ്യമല്ല","ଏହି ଫସଲର ଲାଇଭ୍ ଦର ଉପଲବ୍ଧ ନାହିଁ","এই শস্যৰ লাইভ দৰ উপলব্ধ নহয়","اس فصل کا لائیو ریٹ دستیاب نہیں"]),
       noLiveRows: mapL(["આ રાજ્યમાં આજે લાઇવ આવક નોંધાઈ નથી","इस राज्य में आज लाइव आवक दर्ज नहीं हुई","Is rajya mein aaj live aavak darj nahi hui","No live arrivals recorded for this state today","या राज्यात आज लाइव्ह आवक नाही","ਇਸ ਰਾਜ ਵਿੱਚ ਅੱਜ ਲਾਈਵ ਆਮਦ ਨਹੀਂ","এই রাজ্যে আজ লাইভ তথ্য নেই","இந்த மாநிலத்தில் இன்று நேரடி வரத்து இல்லை","ఈ రాష్ట్రంలో నేడు లైవ్ ఆవక లేదు","ಈ ರಾಜ್ಯದಲ್ಲಿ ಇಂದು ಲೈವ್ ಆವಕ ಇಲ್ಲ","ഈ സംസ്ഥാനത്ത് ഇന്ന് ലൈവ് വിലയില്ല","ଏହି ରାଜ୍ୟରେ ଆଜି ଲାଇଭ୍ ଆମଦାନୀ ନାହିଁ","এই ৰাজ্যত আজি লাইভ তথ্য নাই","اس ریاست میں آج لائیو آمد درج نہیں ہوئی"]),
-      noLiveNearby: mapL(["આ પાક માટે અન્ય મંડીમાં આજે લાઇવ ભાવ ઉપલબ્ધ નથી","इस फसल के लिए अन्य मंडी में आज लाइव भाव उपलब्ध नहीं","Is fasal ke liye anya mandi mein aaj live bhav nahi mila","No live prices for this crop in other mandis today","या पिकासाठी इतर मंडीत आज लाइव्ह भाव नाही","ਇਸ ਫ਼ਸਲ ਲਈ ਹੋਰ ਮੰਡੀ ਵਿੱਚ ਅੱਜ ਲਾਈਵ ਭਾਅ ਨਹੀਂ","অন্য মান্ডিতে আজ এই ফসলের লাইভ দাম নেই","மற்ற மண்டிகளில் இன்று நேரடி விலை இல்லை","ఇతర మండీలలో నేడు లైవ్ ధర లేదు","ಇತರ ಮಂಡಿಗಳಲ್ಲಿ ಇಂದು ಲೈವ್ ದರ ಇಲ್ಲ","മറ്റ് മണ്ടികളിൽ ഇന്ന് ലൈവ് വിലയില്ല","ଅନ୍ୟ ମଣ୍ଡିରେ ଆଜି ଲାଇଭ୍ ଦର ନାହିଁ","আন মণ্ডীত আজি লাইভ দৰ নাই","دیگر منڈیوں میں آج اس فصل کا لائیو ریٹ دستیاب نہیں"])
+      slotNote: mapL(["🏛️ AGMARKNET દૈનિક ભાવ • ઓટો-ચેક: ૭ AM, ૧ PM, ૭ PM IST","🏛️ AGMARKNET दैनिक भाव • ऑटो-चेक: 7 AM, 1 PM, 7 PM IST","🏛️ AGMARKNET Daily Bhav • Auto-Check: 7 AM, 1 PM, 7 PM IST","🏛️ Official AGMARKNET Daily Rate • Auto-check: 7 AM, 1 PM, 7 PM IST","🏛️ AGMARKNET दैनिक भाव • ऑटो-चेक: ७ AM, १ PM, ७ PM IST","🏛️ AGMARKNET ਰੋਜ਼ਾਨਾ ਭਾਅ • ਆਟੋ-ਚੈੱਕ: 7 AM, 1 PM, 7 PM IST","🏛️ AGMARKNET দৈনিক দাম • অটো-চেক: 7 AM, 1 PM, 7 PM IST","🏛️ AGMARKNET தினசரி விலை • 7 AM, 1 PM, 7 PM IST","🏛️ AGMARKNET రోజువారీ ధర • 7 AM, 1 PM, 7 PM IST","🏛️ AGMARKNET ದೈನಂದಿನ ದರ • 7 AM, 1 PM, 7 PM IST","🏛️ AGMARKNET ദൈനംദിന വില • 7 AM, 1 PM, 7 PM IST","🏛️ AGMARKNET ଦୈନିକ ଦର • 7 AM, 1 PM, 7 PM IST","🏛️ AGMARKNET দৈনিক দৰ • 7 AM, 1 PM, 7 PM IST","🏛️ AGMARKNET روزانہ ریٹ • آٹو چیک: 7 AM, 1 PM, 7 PM IST"]),
+      rngHigh: mapL(["આજનો ઊંચો સ્તર","आज का ऊंचा स्तर","Aaj ka Uncha Star","Near Day High","आजचा उच्च स्तर","ਅੱਜ ਦਾ ਉੱਚਾ ਪੱਧਰ","আজকের উচ্চ স্তর","இன்றைய உயர் நிலை","నేటి గరిష్ట స్థాయి","ಇಂದಿನ ಉನ್ನತ ಮಟ್ಟ","ഇന്നത്തെ ഉയർന്ന നില","ଆଜିର ଉଚ୍ଚ ସ୍ତର","আজিৰ উচ্চ স্তৰ","آج کی بلند سطح"]),
+      rngMid: mapL(["આજનો મધ્યમ સ્તર","आज का मध्यम स्तर","Aaj ka Madhyam Star","Mid-Range Today","आजचा मध्यम स्तर","ਅੱਜ ਦਾ ਦਰਮਿਆਨਾ ਪੱਧਰ","আজকের মাঝারি স্তর","இன்றைய நடுத்தர நிலை","నేటి మధ్యస్థ స్థాయి","ಇಂದಿನ ಮಧ್ಯಮ ಮಟ್ಟ","ഇന്നത്തെ മിതമായ നില","ଆଜିର ମଧ୍ୟମ ସ୍ତର","আজিৰ মধ্যম স্তৰ","آج کی درمیانی سطح"]),
+      rngLow: mapL(["આજનો નીચો સ્તર","आज का निचला स्तर","Aaj ka Nichla Star","Near Day Low","आजचा नीचांकी स्तर","ਅੱਜ ਦਾ ਹੇਠਲਾ ਪੱਧਰ","আজকের নিম্ন স্তর","இன்றைய குறைந்த நிலை","నేటి కనిష్ట స్థాయి","ಇಂದಿನ ಕಡಿಮೆ ಮಟ್ಟ","ഇന്നത്തെ കുറഞ്ഞ നില","ଆଜିର ନିମ୍ନ ସ୍ତର","আজিৰ নিম্ন স্তৰ","آج کی نچلی سطح"]),
+      nxNoLive: mapL(["લાઇવ ભાવ સિંક થયા પછી ટોચના પાકો અહીં દેખાશે.","लाइव भाव सिंक होने के बाद शीर्ष फसलें यहाँ दिखेंगी।","Live bhav sync hone ke baad top faslein yahan dikhengi.","Top live-priced crops will appear here after live sync.","लाइव्ह भाव सिंक झाल्यावर प्रमुख पिके येथे दिसतील.","ਲਾਈਵ ਭਾਅ ਸਿੰਕ ਹੋਣ ਤੋਂ ਬਾਅਦ ਚੋਟੀ ਦੀਆਂ ਫ਼ਸਲਾਂ ਇੱਥੇ ਦਿਖਣਗੀਆਂ।","লাইভ দাম সিঙ্ক হলে শীর্ষ ফসল এখানে দেখা যাবে।","நேரடி விலை புதுப்பிப்புக்குப் பிறகு முக்கிய பயிர்கள் தோன்றும்.","లైవ్ ధరలు సింక్ అయ్యాక టాప్ పంటలు కనిపిస్తాయి.","ಲೈವ್ ದರ ಸಿಂಕ್ ಆದ ನಂತರ ಪ್ರಮುಖ ಬೆಳೆಗಳು ಕಾಣಿಸುತ್ತವೆ.","ലൈവ് വില സിങ്ക് ആയാൽ മികച്ച വിളകൾ കാണാം.","ଲାଇଭ୍ ଦର ସିଙ୍କ ପରେ ଶୀର୍ଷ ଫସଲ ଦେଖାଯିବ।","লাইভ দৰ ছিংক হোৱাৰ পিছত শ্ৰেষ্ঠ শস্য দেখা যাব।","لائیو ریٹ سنک ہونے کے بعد سرفہرست فصلیں یہاں نظر آئیں گی۔"]),
+      nxVsRef: mapL(["બજાર સરેરાશ કરતાં","बाजार औसत से","Bazar ausat se","vs seasonal avg","बाजार सरासरीपेक्षा","ਬਾਜ਼ਾਰ ਔਸਤ ਨਾਲੋਂ","বাজার গড় থেকে","சந்தை சராசரியை விட","సగటు కంటే","ಸರಾಸರಿಗಿಂತ","ശരാശരിയേക്കാൾ","ବଜାର ହାରାହାରି ଠାରୁ","বজাৰ গড়তকৈ","موسمی اوسط کے مقابلے"]),
+      prevDayBanner: mapL(["છેલ્લો ભાવ ({d}) — આજનો ભાવ આવતા જ અપડેટ થશે","पिछला भाव ({d}) — आज का भाव आते ही अपडेट होगा","Pichhla bhav ({d}) — aaj ka bhav aate hi update hoga","Previous rate ({d}) — updates when today's rate arrives","मागील भाव ({d}) — आजचा भाव येताच अपडेट होईल","ਪਿਛਲਾ ਭਾਅ ({d}) — ਅੱਜ ਦਾ ਭਾਅ ਆਉਂਦੇ ਹੀ ਅੱਪਡੇਟ ਹੋਵੇਗਾ","আগের দাম ({d}) — আজকের দাম এলেই আপডেট হবে","முந்தைய விலை ({d}) — இன்றைய விலை வந்ததும் புதுப்பிக்கப்படும்","గత ధర ({d}) — నేటి ధర రాగానే అప్‌డేಟ್ అవుతుంది","ಹಿಂದಿನ ದರ ({d}) — ಇಂದಿನ ದರ ಬಂದ ತಕ್ಷಣ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ","കഴിഞ്ഞ വില ({d}) — ഇന്നത്തെ വില വരുമ്പോൾ അപ്‌ഡേറ്റ് ആകും","ପୂର୍ବ ଦର ({d}) — ଆଜିର ଦର ଆସିଲେ ଅପଡେଟ୍ ହେବ","আগৰ দৰ ({d}) — আজিৰ দৰ আহিলেই আপডেট হ'ব","پچھلا ریٹ ({d}) — آج کا ریٹ آتے ہی اپڈیٹ ہو جائے گا"]),
+      prevTag: mapL(["ગઈકાલ/છેલ્લો","पिछला","Pichhla","Prev","मागील","ਪਿਛਲਾ","আগের","முந்தைய","గత","ಹಿಂದಿನ","കഴിഞ്ഞ","ପୂର୍ବ","আগৰ","پچھلا"]),
+      stateFallbackNote: mapL(["આ મંડીમાં આજે નોંધણી નથી — રાજ્યની લાઇવ મંડીનો અસલી ભાવ","इस मंडी में आज आवक नहीं — राज्य की लाइव मंडी का असली भाव","Is mandi mein aaj aavak nahi — rajya ki live mandi ka asli bhav","No arrival in this mandi today — showing live state APMC rate","या मंडीत आज आवक नाही — राज्यातील लाइव्ह मंडीचा भाव","ਇਸ ਮੰਡੀ ਵਿੱਚ ਅੱਜ ਆਮਦ ਨਹੀਂ — ਰਾਜ ਦੀ ਲਾਈਵ ਮੰਡੀ ਦਾ ਭਾਅ","এই মান্ডিতে আজ তথ্য নেই — রাজ্যের লাইভ মান্ডির দাম","இந்த மண்டியில் இன்று வரத்து இல்லை — மாநில நேரடி விலை","ఈ మండిలో నేడు ఆవక లేదు — రాష్ట్ర లైవ్ మండి ధర","ಈ ಮಂಡಿಯಲ್ಲಿ ಇಂದು ಆವಕ ಇಲ್ಲ — ರಾಜ್ಯದ ಲೈವ್ ಮಂಡಿ ದರ","ഈ മണ്ടിയിൽ ഇന്ന് വിലയില്ല — സംസ്ഥാനത്തെ ലൈവ് വില","ଏହି ମଣ୍ଡିରେ ଆଜି ଆମଦାନୀ ନାହିଁ — ରାଜ୍ୟ ଲାଇଭ୍ ମଣ୍ଡି ଦର","এই মণ্ডীত আজি তথ্য নাই — ৰাজ্যৰ লাইভ মণ্ডীৰ দৰ","اس منڈی میں آج آمد نہیں — ریاست کی لائیو منڈی کا اصلی ریٹ"]),
+      indiaFallbackNote: mapL(["આ રાજ્યમાં આજે નોંધણી નથી — ભારતની લાઇવ મંડીનો અસલી ભાવ","इस राज्य में आज आवक नहीं — भारत की लाइव मंडी का असली भाव","Is rajya mein aaj aavak nahi — Bharat ki live mandi ka asli bhav","No arrival in this state today — showing live India APMC rate","या राज्यात आज आवक नाही — भारतातील लाइव्ह मंडीचा भाव","ਇਸ ਰਾਜ ਵਿੱਚ ਅੱਜ ਆਮਦ ਨਹੀਂ — ਭਾਰਤ ਦੀ ਲਾਈਵ ਮੰਡੀ ਦਾ ਭਾਅ","এই রাজ্যে আজ তথ্য নেই — ভারতের লাইভ মান্ডির দাম","இந்த மாநிலத்தில் இன்று வரத்து இல்லை — இந்திய நேரடி விலை","ఈ రాష్ట్రంలో నేడు ఆవక లేదు — భారత లైవ్ మండి ధర","ಈ ರಾಜ್ಯದಲ್ಲಿ ಇಂದು ಆವಕ ಇಲ್ಲ — ಭಾರತದ ಲೈವ್ ಮಂಡಿ ದರ","ഈ സംസ്ഥാനത്ത് ഇന്ന് വിലയില്ല — ഇന്ത്യയിലെ ലൈവ് വില","ଏହି ରାଜ୍ୟରେ ଆଜି ଆମଦାନୀ ନାହିଁ — ଭାରତ ଲାଇଭ୍ ମଣ୍ଡି ଦର","এই ৰাজ্যত আজি তথ্য নাই — ভাৰতৰ লাইভ মণ্ডীৰ দৰ","اس ریاست میں آج آمد نہیں — بھارت کی لائیو منڈی کا اصلی ریٹ"]),
+      noLiveNearby: mapL(["આ રાજ્યની અન્ય મંડીમાં આ પાકનો ભાવ ઉપલબ્ધ નથી","इस राज्य की अन्य मंडी में इस फसल का भाव उपलब्ध नहीं","Is rajya ki anya mandi mein is fasal ka bhav uplabdh nahi","No live rates for this crop in other mandis of this state","या राज्यातील इतर मंडीत या पिकाचा भाव उपलब्ध नाही","ਇਸ ਰਾਜ ਦੀਆਂ ਹੋਰ ਮੰਡੀਆਂ ਵਿੱਚ ਇਸ ਫ਼ਸਲ ਦਾ ਭਾਅ ਨਹੀਂ","এই রাজ্যের অন্য মান্ডিতে এই ফসলের দাম নেই","இந்த மாநிலத்தின் மற்ற மண்டிகளில் விலை இல்லை","ఈ రాష్ట్రంలోని ఇతర మండీలలో ధర లేదు","ಈ ರಾಜ್ಯದ ಇತರ ಮಂಡಿಗಳಲ್ಲಿ ದರ ಲಭ್ಯವಿಲ್ಲ","ഈ സംസ്ഥാനത്തെ മറ്റ് മണ്ടികളിൽ വിലയില്ല","ଏହି ରାଜ୍ୟର ଅନ୍ୟ ମଣ୍ଡିରେ ଦର ଉପଲବ୍ଧ ନାହିଁ","এই ৰাজ্যৰ আন মণ্ডীত দৰ উপলব্ধ নহয়","اس ریاست کی دیگر منڈیوں میں اس فصل کا ریٹ دستیاب نہیں"])
     };
     function T(k) { return (UI[k] && (UI[k][state.lang] || UI[k].en)) || k; }
     /* ================= 40 CROPS (14 PURE LANGUAGES + CATEGORY + NPK + AGMARKNET NAME) ================= */
@@ -1210,13 +1229,13 @@
     var CROPS = {
       cotton:      { ic:"☁️", cat:"cash",  base:7250,  d:2.4,  ag:"Cotton",                       npk:[120,60,60],  n:mapL(["કપાસ","कपास","Kapas","Cotton","कापूस","ਕਪਾਹ","তুলা","பருத்தி","పత్తి","ಹತ್ತಿ","പരുത്തി","କପା","কপাহ","کپاس"]) },
       wheat:       { ic:"🌾", cat:"grain", base:2580,  d:1.8,  ag:"Wheat",                        npk:[120,60,40],  n:mapL(["ઘઉં","गेहूँ","Gehun","Wheat","गहू","ਕਣਕ","গম","கோதுமை","గోధుమ","ಗೋಧಿ","ഗോതമ്പ്","ଗହମ","ঘেঁহু","گندم"]) },
-      soybean:     { ic:"🫘", cat:"cash",  base:4650,  d:-1.1, ag:"Soyabean",                     npk:[30,60,40],   n:mapL(["સોયાબીન","सोयाबीन","Soybean","Soybean","सोयाबीन","ਸੋਇਆਬੀਨ","সয়াবিন","சோயாபீன்","సోయాబీన్","ಸೋಯಾಬೀನ್","സോയാബീൻ","ସୋୟାବିନ୍","ছয়াবিন","سویابین"]) },
+      soybean:     { ic:"🌱", cat:"cash",  base:4650,  d:-1.1, ag:"Soyabean",                     npk:[30,60,40],   n:mapL(["સોયાબીન","सोयाबीन","Soybean","Soybean","सोयाबीन","ਸੋਇਆਬੀਨ","সয়াবিন","சோயாபீன்","సోయాబీన్","ಸೋಯಾಬೀನ್","സോയാബീൻ","ସୋୟାବିନ୍","ছয়াবিন","سویابین"]) },
       groundnut:   { ic:"🥜", cat:"cash",  base:6350,  d:1.5,  ag:"Groundnut",                    npk:[25,50,25],   n:mapL(["મગફળી","मूंगफली","Mungfali","Groundnut","भुईमूग","ਮੂੰਗਫਲੀ","চিনাবাদাম","நிலக்கடலை","వేరుశనగ","ಕಡಲೆಕಾಯಿ","നിലക്കടല","ଚିନାବାଦାମ","বাদাম","مونگ پھلی"]) },
       onion:       { ic:"🧅", cat:"veg",   base:2150,  d:3.2,  ag:"Onion",                        npk:[100,50,50],  n:mapL(["ડુંગળી","प्याज","Pyaaz","Onion","कांदा","ਪਿਆਜ਼","পেঁয়াজ","வெங்காயம்","ఉల్లిపాయ","ಈರುಳ್ಳಿ","ഉള്ളി","ପିଆଜ","পিয়াজ","پیاز"]) },
       tomato:      { ic:"🍅", cat:"veg",   base:1850,  d:-2.4, ag:"Tomato",                       npk:[100,60,60],  n:mapL(["ટામેટા","टमाटर","Tamatar","Tomato","टोमॅटो","ਟਮਾਟਰ","টমেটো","தக்காளி","టమోటా","ಟೊಮೆಟೊ","തക്കാളി","ଟମାଟୋ","বিলাহী","ٹماٹر"]) },
       paddy:       { ic:"🍚", cat:"grain", base:2380,  d:0.9,  ag:"Paddy(Dhan)",                  npk:[100,50,50],  n:mapL(["ડાંગર","धान","Dhan","Paddy","भात","ਝੋਨਾ","ধান","நெல்","వరి","ಭತ್ತ","നെല്ല്","ଧାନ","ধান","دھان"]) },
       mustard:     { ic:"🌼", cat:"cash",  base:5750,  d:1.4,  ag:"Mustard",                      npk:[80,40,20],   n:mapL(["રાયડો","सरसों","Sarson","Mustard","मोहरी","ਸਰ੍ਹੋਂ","সরিষা","கடுகு","ఆవాలు","ಸಾಸಿವೆ","കടുക്","ସୋରିଷ","সৰিয়হ","سرسوں"]) },
-      chana:       { ic:"🟤", cat:"pulse", base:5900,  d:0.6,  ag:"Bengal Gram",                  npk:[20,40,20],   n:mapL(["ચણા","चना","Chana","Chana","हरभरा","ਛੋਲੇ","ছোলা","கொண்டைக்கடலை","శనగలు","ಕಡಲೆ","കടല","ବୁଟ","বুট","چنا"]) },
+      chana:       { ic:"🌾", cat:"pulse", base:5900,  d:0.6,  ag:"Bengal Gram",                  npk:[20,40,20],   n:mapL(["ચણા","चना","Chana","Chana","हरभरा","ਛੋਲੇ","ছোলা","கொண்டைக்கடலை","శనగలు","ಕಡಲೆ","കടല","ବୁଟ","বুট","چنا"]) },
       sugarcane:   { ic:"🎋", cat:"cash",  base:365,   d:0.5,  ag:"Sugarcane",                    npk:[250,100,100],n:mapL(["શેરડી","गन्ना","Ganna","Sugarcane","ऊस","ਗੰਨਾ","আখ","கரும்பு","చెరకు","ಕಬ್ಬು","കരിമ്പ്","ଆଖୁ","কুঁহিয়াৰ","گنا"]) },
       potato:      { ic:"🥔", cat:"veg",   base:1450,  d:-0.8, ag:"Potato",                       npk:[150,80,100], n:mapL(["બટાકા","आलू","Aloo","Potato","बटाटा","ਆਲੂ","আলু","உருளைக்கிழங்கு","బంగాళాదుంప","ಆಲೂಗಡ್ಡೆ","ഉരുളക്കിഴങ്ങ്","ଆଳୁ","আলু","آلو"]) },
       chilli:      { ic:"🌶️", cat:"spice", base:14500, d:2.8,  ag:"Dry Chillies",                 npk:[100,50,50],  n:mapL(["મરચાં","मिर्च","Mirch","Chilli","मिरची","ਮਿਰਚ","মরিচ","மிளகாய்","మిర్చి","ಮೆಣಸಿನಕಾಯಿ","മുളക്","ଲଙ୍କା","জলকীয়া","مرچ"]) },
@@ -1225,30 +1244,50 @@
       coconut:     { ic:"🥥", cat:"cash",  base:3450,  d:1.1,  ag:"Coconut",                      npk:[50,32,120],  n:mapL(["નાળિયેર","नारियल","Nariyal","Coconut","नारळ","ਨਾਰੀਅਲ","নারকেল","தேங்காய்","కొబ్బరి","ತೆಂಗಿನಕಾಯಿ","തേങ്ങ","ନଡ଼ିଆ","নাৰিকল","ناریل"]) },
       jeera:       { ic:"🌿", cat:"spice", base:24800, d:3.1,  ag:"Cummin Seed(Jeera)",           npk:[30,20,10],   n:mapL(["જીરું","जीरा","Jeera","Cumin","जिरे","ਜੀਰਾ","জিরা","சீரகம்","జీలకర్ర","ಜೀರಿಗೆ","ജീരകം","ଜିରା","জিৰা","زیرہ"]) },
       castor:      { ic:"🌰", cat:"cash",  base:6150,  d:1.6,  ag:"Castor Seed",                  npk:[80,40,20],   n:mapL(["એરંડા","अरंडी","Arandi","Castor Seed","एरंडी","ਅਰੰਡੀ","রেড়ি","ஆமணக்கு","ఆముదం","ಹರಳು","ആവണക്ക്","ଜଡ଼ା","এৰা","ارنڈی"]) },
-      sesame:      { ic:"⚪", cat:"cash",  base:13200, d:2.1,  ag:"Sesamum(Sesame,Gingelly,Til)",npk:[40,25,20],  n:mapL(["તલ","तिल","Til","Sesame","तीळ","ਤਿਲ","তিল","எள்","నువ్వులు","ಎಳ್ಳು","എള്ള്","ରାଶି","তিল","تل"]) },
+      sesame:      { ic:"🌾", cat:"cash",  base:13200, d:2.1,  ag:"Sesamum(Sesame,Gingelly,Til)",npk:[40,25,20],  n:mapL(["તલ","तिल","Til","Sesame","तीळ","ਤਿਲ","তিল","எள்","నువ్వులు","ಎಳ್ಳು","എള്ള്","ରାଶି","তিল","تل"]) },
       fennel:      { ic:"🌱", cat:"spice", base:11800, d:1.9,  ag:"Soanf",                        npk:[90,45,30],   n:mapL(["વરિયાળી","सौंफ","Saunf","Fennel","बडीशेप","ਸੌਂਫ","মৌরি","சோம்பு","సోంపు","ಸೋಂಪು","പെരുംജീരകം","ପାନମଧୁରୀ","গুৱামুৰি","سونف"]) },
       coriander:   { ic:"🌿", cat:"spice", base:7600,  d:1.3,  ag:"Corriander seed",              npk:[60,30,20],   n:mapL(["ધાણા","धनिया","Dhaniya","Coriander","धणे","ਧਨੀਆ","ধনে","கொத்தமல்லி","ధనియాలు","ಕೊತ್ತಂಬರಿ","മല്ലി","ଧନିଆ","ধনিয়া","دھنیا"]) },
       garlic:      { ic:"🧄", cat:"spice", base:10500, d:2.9,  ag:"Garlic",                       npk:[100,50,50],  n:mapL(["લસણ","लहसुन","Lahsun","Garlic","लसूण","ਲਸਣ","রসুন","பூண்டு","వెల్లుల్లి","ಬೆಳ್ಳುಳ್ಳಿ","വെളുത്തുള്ളി","ରସୁଣ","নহৰু","لہسن"]) },
-      turmeric:    { ic:"🟡", cat:"spice", base:13800, d:2.5,  ag:"Turmeric",                     npk:[120,60,120], n:mapL(["હળદર","हल्दी","Haldi","Turmeric","हळद","ਹਲਦੀ","হলুদ","மஞ்சள்","పసుపు","ಅರಿಶಿನ","മഞ്ഞൾ","ହଳଦୀ","হালধি","ہلدی"]) },
-      ginger:      { ic:"🫚", cat:"spice", base:8200,  d:-0.9, ag:"Ginger(Green)",                npk:[75,50,50],   n:mapL(["આદુ","अदरक","Adrak","Ginger","आले","ਅਦਰਕ","আদা","இஞ்சி","అల్లం","ಶುಂಠಿ","ഇഞ്ചി","ଅଦା","আদা","ادرک"]) },
+      turmeric:    { ic:"🌿", cat:"spice", base:13800, d:2.5,  ag:"Turmeric",                     npk:[120,60,120], n:mapL(["હળદર","हल्दी","Haldi","Turmeric","हळद","ਹਲਦੀ","হলুদ","மஞ்சள்","పసుపు","ಅರಿಶಿನ","മഞ്ഞൾ","ହଳଦୀ","হালধি","ہلدی"]) },
+      ginger:      { ic:"🌿", cat:"spice", base:8200,  d:-0.9, ag:"Ginger(Green)",                npk:[75,50,50],   n:mapL(["આદુ","अदरक","Adrak","Ginger","आले","ਅਦਰਕ","আদা","இஞ்சி","అల్లం","ಶುಂಠಿ","ഇഞ്ചി","ଅଦା","আদা","ادرک"]) },
       isabgol:     { ic:"🌾", cat:"spice", base:14200, d:1.7,  ag:"Isabgul (Psyllium)",           npk:[50,25,20],   n:mapL(["ઈસબગુલ","इसबगोल","Isabgol","Isabgol","इसबगोल","ਇਸਬਗੋਲ","ইসবগুল","இசப்கோல்","ఇసబ్గోల్","ಇಸಬ್ಗೋಲ್","ഇസബ്ഗോൾ","ଇସବଗୋଲ","ইছবগুল","اسپغول"]) },
       tobacco:     { ic:"🍂", cat:"cash",  base:9400,  d:0.8,  ag:"Tobacco",                      npk:[100,50,50],  n:mapL(["તમાકુ","तंबाकू","Tambaku","Tobacco","तंबाखू","ਤੰਬਾਕੂ","তামাক","புகையிலை","పొగాకు","ತಂಬಾಕು","പുകയില","ତମାଖୁ","ধঁপাত","تمباکو"]) },
       bajra:       { ic:"🌾", cat:"grain", base:2450,  d:1.2,  ag:"Bajra(Pearl Millet/Cumbu)",    npk:[80,40,20],   n:mapL(["બાજરી","बाजरा","Bajra","Bajra","बाजरी","ਬਾਜਰਾ","বাজরা","கம்பு","సజ్జలు","ಸಜ್ಜೆ","കമ്പം","ବାଜରା","বাজৰা","باجرہ"]) },
       jowar:       { ic:"🌾", cat:"grain", base:3250,  d:0.9,  ag:"Jowar(Sorghum)",               npk:[80,40,40],   n:mapL(["જુવાર","ज्वार","Jowar","Jowar","ज्वारी","ਜਵਾਰ","জোয়ার","சோளம்","జొన్నలు","ಜೋಳ","മണിച്ചോളം","ଜୁଆର","জোৱাৰ","جوار"]) },
       barley:      { ic:"🌾", cat:"grain", base:2180,  d:0.6,  ag:"Barley (Jau)",                 npk:[60,30,20],   n:mapL(["જવ","जौ","Jau","Barley","जव","ਜੌਂ","যব","பார்லி","బార్లీ","ಬಾರ್ಲಿ","ബാർലി","ଯବ","যৱ","جو"]) },
-      tur:         { ic:"🟡", cat:"pulse", base:9800,  d:2.2,  ag:"Arhar (Tur/Red Gram)(Whole)",  npk:[25,50,25],   n:mapL(["તુવેર","तुअर / अरहर","Tur / Arhar","Tur (Pigeon Pea)","तूर","ਅਰਹਰ","অড়হর","துவரை","కందులు","ತೊಗರಿ","തുവര","ହରଡ଼","ৰহৰ","ارہر / تور"]) },
-      moong:       { ic:"🟢", cat:"pulse", base:8350,  d:1.5,  ag:"Green Gram (Moong)(Whole)",    npk:[20,40,20],   n:mapL(["મગ","मूंग","Moong","Moong","मूग","ਮੂੰਗੀ","মুগ","பாசிப்பயறு","పెసలు","ಹೆಸರು","ചെറുപയർ","ମୁଗ","মগু","مونگ"]) },
-      urad:        { ic:"⚫", cat:"pulse", base:8900,  d:1.8,  ag:"Black Gram (Urd Beans)(Whole)",npk:[20,40,20],   n:mapL(["અડદ","उड़द","Urad","Urad","उडीद","ਮਾਂਹ","বিউলির ডাল","உளுந்து","మినుములు","ಉದ್ದು","ഉഴുന്ന്","ବିରି","মাটিমাহ","ماش / اڑد"]) },
-      masoor:      { ic:"🟠", cat:"pulse", base:6450,  d:0.7,  ag:"Lentil (Masur)(Whole)",        npk:[20,40,20],   n:mapL(["મસૂર","मसूर","Masoor","Masoor","मसूर","ਮਸਰ","মসুর","மைசூர் பருப்பு","మసూర్","ಮಸೂರ್","മസൂർ","ମସୁର","মচুৰ","مسور"]) },
+      tur:         { ic:"🌾", cat:"pulse", base:9800,  d:2.2,  ag:"Arhar (Tur/Red Gram)(Whole)",  npk:[25,50,25],   n:mapL(["તુવેર","तुअर / अरहर","Tur / Arhar","Tur (Pigeon Pea)","तूर","ਅਰਹਰ","অড়হর","துவரை","కందులు","ತೊಗರಿ","തുവര","ହରଡ଼","ৰহৰ","ارہر / تور"]) },
+      moong:       { ic:"🌱", cat:"pulse", base:8350,  d:1.5,  ag:"Green Gram (Moong)(Whole)",    npk:[20,40,20],   n:mapL(["મગ","मूंग","Moong","Moong","मूग","ਮੂੰਗੀ","মুগ","பாசிப்பயறு","పెసలు","ಹೆಸರು","ചെറുപയർ","ମୁଗ","মগু","مونگ"]) },
+      urad:        { ic:"🌱", cat:"pulse", base:8900,  d:1.8,  ag:"Black Gram (Urd Beans)(Whole)",npk:[20,40,20],   n:mapL(["અડદ","उड़द","Urad","Urad","उडीद","ਮਾਂਹ","বিউলির ডাল","உளுந்து","మినుములు","ಉದ್ದು","ഉഴുന്ന്","ବିରି","মাটিমাহ","ماش / اڑد"]) },
+      masoor:      { ic:"🌾", cat:"pulse", base:6450,  d:0.7,  ag:"Lentil (Masur)(Whole)",        npk:[20,40,20],   n:mapL(["મસૂર","मसूर","Masoor","Masoor","मसूर","ਮਸਰ","মসুর","மைசூர் பருப்பு","మసూర్","ಮಸೂರ್","മസൂർ","ମସୁର","মচুৰ","مسور"]) },
       banana:      { ic:"🍌", cat:"veg",   base:1950,  d:1.4,  ag:"Banana",                       npk:[200,60,200], n:mapL(["કેળા","केला","Kela","Banana","केळी","ਕੇਲਾ","কলা","வாழைப்பழம்","అరటి","ಬಾಳೆಹಣ್ಣು","വാഴപ്പഴം","କଦଳୀ","কল","کیلا"]) },
       mango:       { ic:"🥭", cat:"veg",   base:5800,  d:2.6,  ag:"Mango",                        npk:[100,50,100], n:mapL(["કેરી","आम","Aam","Mango","आंबा","ਅੰਬ","আম","மாம்பழம்","మామిడి","ಮಾವಿನಹಣ್ಣು","മാങ്ങ","ଆମ୍ବ","আম","آم"]) },
-      pomegranate: { ic:"🔴", cat:"veg",   base:8600,  d:2.1,  ag:"Pomegranate",                  npk:[120,60,120], n:mapL(["દાડમ","अनार","Anar","Pomegranate","डाळिंब","ਅਨਾਰ","ডালিম","மாதுளை","దానిమ్మ","ದಾಳಿಂಬೆ","മാതളം","ଡାଳିମ୍ବ","ডালিম","انار"]) },
+      pomegranate: { ic:"🍎", cat:"veg",   base:8600,  d:2.1,  ag:"Pomegranate",                  npk:[120,60,120], n:mapL(["દાડમ","अनार","Anar","Pomegranate","डाळिंब","ਅਨਾਰ","ডালিম","மாதுளை","దానిమ్మ","ದಾಳಿಂಬೆ","മാതളം","ଡାଳିମ୍ବ","ডালিম","انار"]) },
       brinjal:     { ic:"🍆", cat:"veg",   base:1650,  d:-1.2, ag:"Brinjal",                      npk:[100,50,50],  n:mapL(["રીંગણ","बैंगन","Baingan","Brinjal","वांगी","ਬੈਂਗਣ","বেগুন","கத்திரிக்காய்","వంకాయ","ಬದನೆಕಾಯಿ","വഴുതനങ്ങ","ବାଇଗଣ","বেঙেনা","بینگن"]) },
-      bhindi:      { ic:"🫛", cat:"veg",   base:2850,  d:1.9,  ag:"Bhindi(Ladies Finger)",        npk:[100,50,50],  n:mapL(["ભીંડા","भिंडी","Bhindi","Bhindi (Okra)","भेंडी","ਭਿੰਡੀ","ঢেঁড়স","வெண்டைக்காய்","బెండకాయ","ಬೆಂಡೆಕಾಯಿ","വെണ്ടയ്ക്ക","ଭେଣ୍ଡି","ভেন্দি","بھنڈی"]) },
+      bhindi:      { ic:"🌿", cat:"veg",   base:2850,  d:1.9,  ag:"Bhindi(Ladies Finger)",        npk:[100,50,50],  n:mapL(["ભીંડા","भिंडी","Bhindi","Bhindi (Okra)","भेंडी","ਭਿੰਡੀ","ঢেঁড়স","வெண்டைக்காய்","బెండకాయ","ಬೆಂಡೆಕಾಯಿ","വെണ്ടയ്ക്ക","ଭେଣ୍ଡି","ভেন্দি","بھنڈی"]) },
       cabbage:     { ic:"🥬", cat:"veg",   base:1250,  d:-0.7, ag:"Cabbage",                      npk:[120,60,60],  n:mapL(["કોબીજ","पत्तागोभी","Pattagobhi","Cabbage","कोबी","ਬੰਦ ਗੋਭੀ","বাঁধাকপি","முட்டைக்கோஸ்","క్యాబేజీ","ಎಲೆಕೋಸು","കാബേജ്","ବନ୍ଧାକୋବି","বন্ধাকবি","بند گوبھی"]) },
       cauliflower: { ic:"🥦", cat:"veg",   base:1550,  d:1.1,  ag:"Cauliflower",                  npk:[120,60,60],  n:mapL(["ફ્લાવર","फूलगोभी","Phoolgobhi","Cauliflower","फ्लॉवर","ਫੁੱਲ ਗੋਭੀ","ফুলকপি","காலிஃபிளவர்","క్యాలీఫ్లవర్","ಹೂಕೋಸು","കോളിഫ്ലവർ","ଫୁଲକୋବି","ফুলকবি","پھول گوبھی"]) },
       lemon:       { ic:"🍋", cat:"veg",   base:5200,  d:2.7,  ag:"Lemon",                        npk:[80,40,80],   n:mapL(["લીંબુ","नींबू","Nimbu","Lemon","लिंबू","ਨਿੰਬੂ","লেবু","எலுமிச்சை","నిమ్మకాయ","ನಿಂಬೆಹಣ್ಣು","നാരങ്ങ","ଲେମ୍ବୁ","নেমু","لیموں"]) }
     };
+
+
+    /* ================= CUSTOM CRISP SVG ICONS FOR PULSES & SPECIAL CROPS ================= */
+    var CROP_SVGS = {
+      chana: '<svg class="crop-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#fef3c7"/><path d="M8.5 7.5c2.2-1 4.8.4 5.2 2.8.3 2.1-1.1 4.3-3.4 4.5-2.1.2-3.8-1.4-3.6-3.6.1-1.5.7-3.1 1.8-3.7z" fill="#b45309"/><path d="M14.2 10.5c2-.8 4.2.5 4.4 2.6.2 1.9-1.1 3.9-3.1 4.1-1.8.2-3.3-1.2-3.2-3.1.1-1.4.7-3 1.9-3.6z" fill="#d97706"/><circle cx="10.2" cy="10.2" r="0.8" fill="#fde68a"/><circle cx="15.8" cy="13.2" r="0.8" fill="#fde68a"/></svg>',
+      tur: '<svg class="crop-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#fef9c3"/><ellipse cx="9.2" cy="10.2" rx="3.4" ry="2.7" transform="rotate(-22 9.2 10.2)" fill="#eab308"/><ellipse cx="15.2" cy="10.6" rx="3.3" ry="2.6" transform="rotate(18 15.2 10.6)" fill="#f59e0b"/><ellipse cx="12" cy="15.4" rx="3.5" ry="2.7" fill="#ca8a04"/><ellipse cx="8.6" cy="9.6" rx="1.1" ry="0.6" fill="#fef08a"/><ellipse cx="14.7" cy="10" rx="1.1" ry="0.6" fill="#fef08a"/></svg>',
+      moong: '<svg class="crop-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#dcfce7"/><ellipse cx="8.8" cy="10.5" rx="3.1" ry="2.2" transform="rotate(-28 8.8 10.5)" fill="#16a34a"/><ellipse cx="15.3" cy="10.2" rx="3.1" ry="2.2" transform="rotate(24 15.3 10.2)" fill="#15803d"/><ellipse cx="12" cy="15.4" rx="3.2" ry="2.2" fill="#22c55e"/><line x1="7.8" y1="10.4" x2="9.8" y2="10.4" stroke="#f0fdf4" stroke-width="0.9" stroke-linecap="round"/><line x1="14.3" y1="10.2" x2="16.3" y2="10.2" stroke="#f0fdf4" stroke-width="0.9" stroke-linecap="round"/><line x1="11" y1="15.4" x2="13" y2="15.4" stroke="#f0fdf4" stroke-width="0.9" stroke-linecap="round"/></svg>',
+      urad: '<svg class="crop-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#e2e8f0"/><ellipse cx="8.9" cy="10.5" rx="3.2" ry="2.3" transform="rotate(-25 8.9 10.5)" fill="#1e293b"/><ellipse cx="15.2" cy="10.3" rx="3.2" ry="2.3" transform="rotate(22 15.2 10.3)" fill="#0f172a"/><ellipse cx="12" cy="15.4" rx="3.3" ry="2.3" fill="#334155"/><line x1="8" y1="10.5" x2="9.8" y2="10.5" stroke="#f8fafc" stroke-width="1" stroke-linecap="round"/><line x1="14.3" y1="10.3" x2="16.1" y2="10.3" stroke="#f8fafc" stroke-width="1" stroke-linecap="round"/><line x1="11.1" y1="15.4" x2="12.9" y2="15.4" stroke="#f8fafc" stroke-width="1" stroke-linecap="round"/></svg>',
+      masoor: '<svg class="crop-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#ffedd5"/><circle cx="9.1" cy="10.2" r="3" fill="#ea580c"/><circle cx="15.1" cy="10.5" r="2.9" fill="#f97316"/><circle cx="12" cy="15.3" r="3" fill="#c2410c"/><circle cx="8.4" cy="9.4" r="0.8" fill="#fed7aa"/><circle cx="14.4" cy="9.7" r="0.8" fill="#fed7aa"/><circle cx="11.3" cy="14.5" r="0.8" fill="#fed7aa"/></svg>',
+      soybean: '<svg class="crop-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#fef3c7"/><ellipse cx="9" cy="10.6" rx="3.3" ry="2.6" transform="rotate(-20 9 10.6)" fill="#eab308" stroke="#a16207" stroke-width="0.7"/><ellipse cx="15.2" cy="11" rx="3.3" ry="2.6" transform="rotate(20 15.2 11)" fill="#facc15" stroke="#a16207" stroke-width="0.7"/><ellipse cx="12" cy="15.5" rx="3.3" ry="2.5" fill="#fde047" stroke="#a16207" stroke-width="0.7"/><circle cx="9" cy="10.6" r="0.7" fill="#78350f"/><circle cx="15.2" cy="11" r="0.7" fill="#78350f"/></svg>',
+      bhindi: '<svg class="crop-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#dcfce7"/><path d="M16.5 5.5c1 .9.4 3.8-1.8 6.8-2.2 3-5.6 5.6-7.6 5.9-.5.1-.8-.3-.6-.8.6-2 3.1-5.5 5.5-8.1 1.7-1.9 3.6-4.6 4.5-3.8z" fill="#16a34a" stroke="#14532d" stroke-width="0.8"/><path d="M15.8 5.8l2-1.3" stroke="#15803d" stroke-width="1.4" stroke-linecap="round"/><path d="M13.5 9.2l-4 4.8" stroke="#86efac" stroke-width="0.9" stroke-linecap="round"/></svg>',
+      ginger: '<svg class="crop-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#fef3c7"/><path d="M6.5 14.5c0-1.6 1.4-2.6 3-2.5.4-1.8 1.9-3.2 3.5-3.2 1.1 0 1.8.8 1.8 1.8 1.1-.4 2.7.2 2.9 1.6.2 1.4-.9 2.6-2.4 2.8-.6 1.3-2 2.2-3.7 2.2-1.3 0-2.3-.5-3-1.2-1.2.1-2.1-.6-2.1-1.5z" fill="#d97706" stroke="#92400e" stroke-width="0.8"/><path d="M10.2 13.5c.8.2 1.6.1 2.4-.2" stroke="#fde68a" stroke-width="0.9" stroke-linecap="round"/></svg>',
+      turmeric: '<svg class="crop-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#fef9c3"/><path d="M6 15.5c0-1.4 1.3-2.4 2.8-2.2.8-2 2.7-4 4.8-4.5 1.4-.3 2.7.5 2.7 1.8 0 1.2-.8 2.2-1.8 2.7.8.6 1.1 1.7.4 2.6-.9 1.1-2.8 1.3-4.3 1-1.6.4-4.6.2-4.6-1.4z" fill="#f59e0b" stroke="#b45309" stroke-width="0.8"/><circle cx="14.5" cy="11.2" r="1.4" fill="#ea580c"/></svg>',
+      sesame: '<svg class="crop-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#f1f5f9"/><ellipse cx="8.5" cy="10" rx="2.3" ry="1.4" transform="rotate(-35 8.5 10)" fill="#fef3c7" stroke="#94a3b8" stroke-width="0.8"/><ellipse cx="15" cy="9.5" rx="2.3" ry="1.4" transform="rotate(30 15 9.5)" fill="#fde68a" stroke="#94a3b8" stroke-width="0.8"/><ellipse cx="11.8" cy="14" rx="2.4" ry="1.4" transform="rotate(-10 11.8 14)" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/><ellipse cx="15.5" cy="15.2" rx="2.1" ry="1.3" transform="rotate(20 15.5 15.2)" fill="#fef3c7" stroke="#94a3b8" stroke-width="0.8"/></svg>',
+      pomegranate: '<svg class="crop-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#fee2e2"/><path d="M10 6.5l1-1.8 1 1.4 1-1.4 1 1.8z" fill="#b91c1c"/><circle cx="12" cy="13.2" r="6.2" fill="#dc2626"/><circle cx="10.2" cy="11.8" r="1.2" fill="#fca5a5"/><circle cx="14.1" cy="14.2" r="1" fill="#991b1b"/></svg>'
+    };
+    function cropIconHtml(ck) {
+      if (CROP_SVGS[ck]) return CROP_SVGS[ck];
+      return (CROPS[ck] && CROPS[ck].ic) ? CROPS[ck].ic : "🌱";
+    }
 
     /* ================= 22 INDIAN STATES (14 PURE LANGUAGES) ================= */
     var STATES = {
@@ -1435,6 +1474,26 @@
       var dt = d || getIstNow();
       return String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0") + " IST";
     }
+    function parseAgDateKey(raw) {
+      var s = String(raw || "").trim();
+      if (!s) return "";
+      var m1 = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (m1) return m1[1] + "-" + String(m1[2]).padStart(2, "0") + "-" + String(m1[3]).padStart(2, "0");
+      var m2 = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      if (m2) return m2[3] + "-" + String(m2[2]).padStart(2, "0") + "-" + String(m2[1]).padStart(2, "0");
+      return "";
+    }
+    function formatAgDisplayDate(raw) {
+      var k = parseAgDateKey(raw);
+      if (!k) return String(raw || "").trim();
+      var p = k.split("-");
+      return p[2] + "/" + p[1] + "/" + p[0];
+    }
+    function isTodayAgDate(raw) {
+      var k = parseAgDateKey(raw);
+      return Boolean(k && k === getIstDateStr());
+    }
+
 
     var state = {
       lang: LMETA[sv.lang] ? sv.lang : "gu",
@@ -1454,7 +1513,12 @@
       dailyAuto: sv.dailyAuto !== false,
       poll15: Boolean(sv.poll15),
       fetching: false,
+      pendingSync: false,
+      pendingManual: false,
+      ghLastFetchMs: 0,
       githubDb: null,
+      liveStateBest: (svCache.stateBest && typeof svCache.stateBest === "object") ? svCache.stateBest : {},
+      liveStatePool: (svCache.statePool && typeof svCache.statePool === "object") ? svCache.statePool : {},
       realHistory: svHist && typeof svHist === "object" ? svHist : {},
       liveDataByMandi: (svCache.byMandi && typeof svCache.byMandi === "object") ? svCache.byMandi : {},
       liveRowsByState: (svCache.rowsByState && typeof svCache.rowsByState === "object") ? svCache.rowsByState : {},
@@ -1620,6 +1684,8 @@
         rowsByState: state.liveRowsByState,
         cropRows: state.liveCropRows,
         availByState: state.liveAvailCropsByState,
+        stateBest: state.liveStateBest,
+        statePool: state.liveStatePool,
         time: state.liveTime,
         istDate: state.lastSyncIstDate
       }));
@@ -1631,19 +1697,148 @@
       return (state.liveDataByMandi[mk] && state.liveDataByMandi[mk][ck]) ? state.liveDataByMandi[mk][ck] : null;
     }
     function setLiveRec(mk, ck, rec) {
-      if (!mk || !ck || !rec) return;
+      if (!mk || !ck || !rec || safeNum(rec.modal, 0) <= 0) return;
       if (!state.liveDataByMandi[mk]) state.liveDataByMandi[mk] = {};
+      var cur = state.liveDataByMandi[mk][ck];
+      if (cur && safeNum(cur.modal, 0) > 0) {
+        var curD = parseAgDateKey(cur.date);
+        var newD = parseAgDateKey(rec.date);
+        if (curD && newD && curD > newD) return;
+      }
       state.liveDataByMandi[mk][ck] = rec;
     }
+    function setStateBestRec(stCode, ck, rec) {
+      if (!stCode || !ck || !rec || safeNum(rec.modal, 0) <= 0) return;
+      if (!state.liveStateBest[stCode]) state.liveStateBest[stCode] = {};
+      var cur = state.liveStateBest[stCode][ck];
+      if (cur && safeNum(cur.modal, 0) > 0) {
+        var curD = parseAgDateKey(cur.date);
+        var newD = parseAgDateKey(rec.date);
+        if (curD && newD && curD > newD) return;
+        if (curD === newD && safeNum(rec.modal, 0) < safeNum(cur.modal, 0)) return;
+      }
+      state.liveStateBest[stCode][ck] = rec;
+    }
+    function mergeIntoStatePool(stCode, recs) {
+      if (!stCode || !Array.isArray(recs) || !recs.length) return;
+      var cur = Array.isArray(state.liveStatePool[stCode]) ? state.liveStatePool[stCode] : [];
+      var byKey = {};
+      function put(r, preferTie) {
+        if (!r || safeNum(r.modal, 0) <= 0) return;
+        var mNorm = r.marketNorm || normText(r.marketName || r.market || "");
+        var cKey = r.cropId || normText(r.commodity || "");
+        if (!mNorm || !cKey) return;
+        var k = mNorm + "|" + cKey;
+        var newD = parseAgDateKey(r.date);
+        var prev = byKey[k];
+        if (!prev) {
+          byKey[k] = r;
+        } else {
+          var prevD = parseAgDateKey(prev.date);
+          if (newD > prevD || (preferTie && newD >= prevD)) byKey[k] = r;
+        }
+      }
+      cur.forEach(function (r) { put(r, false); });
+      recs.forEach(function (r) { put(r, true); });
+      var list = Object.keys(byKey).map(function (k) { return byKey[k]; });
+      list.sort(function (a, b) {
+        var da = parseAgDateKey(a.date), db = parseAgDateKey(b.date);
+        if (db !== da) return db > da ? 1 : -1;
+        return safeNum(b.modal, 0) - safeNum(a.modal, 0);
+      });
+      state.liveStatePool[stCode] = list.slice(0, 120);
+    }
+
+    /* STRICT OWN-STATE RESOLVER: Exact mandi -> Same state live/recent APMC -> Saved real history (own mandi/state). NEVER another state! */
+    function resolveLiveRec(mk, ck) {
+      var exact = getLiveRec(mk, ck);
+      if (exact && safeNum(exact.modal, 0) > 0) {
+        return { rec: exact, matchType: "exact", histKey: mk + "__" + ck };
+      }
+      var m = MANDIS[mk];
+      var stCode = m ? m.st : "";
+      if (stCode) {
+        var stBest = state.liveStateBest[stCode] && state.liveStateBest[stCode][ck];
+        if (stBest && safeNum(stBest.modal, 0) > 0) {
+          return { rec: stBest, matchType: "state", histKey: "st_" + stCode + "__" + ck };
+        }
+        var pool = state.liveStatePool[stCode];
+        if (Array.isArray(pool) && pool.length) {
+          var poolMatch = pool.find(function (r) { return r.cropId === ck && safeNum(r.modal, 0) > 0; });
+          if (poolMatch) {
+            return { rec: poolMatch, matchType: "state", histKey: "st_" + stCode + "__" + ck };
+          }
+        }
+        var stEn = (AG_STATE_MAP[stCode] || (STATES[stCode] && STATES[stCode].en) || "").toLowerCase();
+        var cropList = state.liveCropRows[ck];
+        if (Array.isArray(cropList) && cropList.length) {
+          var stMatches = cropList.filter(function (r) {
+            return safeNum(r.modal, 0) > 0 && String(r.stateName || "").toLowerCase() === stEn;
+          });
+          if (stMatches.length) {
+            stMatches.sort(function (a, b) {
+              var da = parseAgDateKey(a.date), db = parseAgDateKey(b.date);
+              if (db !== da) return db > da ? 1 : -1;
+              return safeNum(b.modal, 0) - safeNum(a.modal, 0);
+            });
+            return { rec: stMatches[0], matchType: "state", histKey: "st_" + stCode + "__" + ck };
+          }
+        }
+      }
+      /* Fallback to saved real historical record (yesterday/recent) strictly for this mandi or its own state */
+      var mHist = getRealHistoryFor(mk, ck);
+      if (Array.isArray(mHist) && mHist.length) {
+        var lastM = mHist[mHist.length - 1];
+        if (lastM && safeNum(lastM.modal, 0) > 0) {
+          return {
+            rec: {
+              marketName: MANDIS[mk].n.en,
+              stateName: AG_STATE_MAP[stCode] || "",
+              min: safeNum(lastM.min, lastM.modal),
+              max: safeNum(lastM.max, lastM.modal),
+              modal: Math.round(lastM.modal),
+              date: formatAgDisplayDate(lastM.date),
+              source: "cache"
+            },
+            matchType: "exact",
+            histKey: mk + "__" + ck
+          };
+        }
+      }
+      if (stCode) {
+        var sHist = state.realHistory["st_" + stCode + "__" + ck];
+        if (Array.isArray(sHist) && sHist.length) {
+          var lastS = sHist[sHist.length - 1];
+          if (lastS && safeNum(lastS.modal, 0) > 0) {
+            return {
+              rec: {
+                marketName: (AG_STATE_MAP[stCode] || "") + " APMC",
+                stateName: AG_STATE_MAP[stCode] || "",
+                min: safeNum(lastS.min, lastS.modal),
+                max: safeNum(lastS.max, lastS.modal),
+                modal: Math.round(lastS.modal),
+                date: formatAgDisplayDate(lastS.date),
+                source: "cache"
+              },
+              matchType: "state",
+              histKey: "st_" + stCode + "__" + ck
+            };
+          }
+        }
+      }
+      return null;
+    }
+
     function getRate(ck, mk) {
       var lv = getLiveRec(mk, ck);
       if (lv && safeNum(lv.modal, 0) > 0) return Math.round(lv.modal);
       return null;
     }
 
-    function archiveRealDailyPrice(mk, ck, rec) {
+    function archiveRealDailyPrice(mk, ck, rec, customKey) {
       if (!rec || safeNum(rec.modal, 0) <= 0) return;
-      var pk = mk + "__" + ck, dStr = getIstDateStr();
+      var pk = customKey || (mk + "__" + ck);
+      var dStr = parseAgDateKey(rec.date) || getIstDateStr();
       var arr = Array.isArray(state.realHistory[pk]) ? state.realHistory[pk].slice() : [];
       var byD = {};
       arr.forEach(function (x) { if (x && x.date) byD[x.date] = x; });
@@ -1670,28 +1865,176 @@
     }
 
     function getHistoryCount() {
-      var gh = matchGithubEntry(state.mandi, state.crop);
-      var gLen = (gh && Array.isArray(gh.history_7d)) ? gh.history_7d.length : 0;
-      var lLen = getRealHistoryFor(state.mandi, state.crop).length;
-      return Math.max(gLen, lLen);
+      return getRealPointsFor(state.mandi, state.crop).length;
+    }
+
+
+    function getActiveIstSlot() {
+      var hr = getIstNow().getHours();
+      if (hr < 13) return "morning";
+      if (hr < 19) return "noon";
+      return "evening";
+    }
+
+    function getRealPointsFor(mk, ck) {
+      var gh = matchGithubEntry(mk, ck);
+      if (gh && Array.isArray(gh.history_7d) && gh.history_7d.length) {
+        return gh.history_7d.slice(-7).map(function (h) {
+          return { date: String(h.date || h.display_date || ""), modal: safeNum(h.modal, 0) };
+        }).filter(function (p) { return p.modal > 0; });
+      }
+      var loc = getRealHistoryFor(mk, ck);
+      if (Array.isArray(loc) && loc.length) {
+        return loc.slice(-7).map(function (h) {
+          return { date: String(h.date || ""), modal: safeNum(h.modal, 0) };
+        }).filter(function (p) { return p.modal > 0; });
+      }
+      var stCode = MANDIS[mk] ? MANDIS[mk].st : "";
+      var stLoc = stCode ? state.realHistory["st_" + stCode + "__" + ck] : null;
+      if (Array.isArray(stLoc) && stLoc.length) {
+        return stLoc.slice(-7).map(function (h) {
+          return { date: String(h.date || ""), modal: safeNum(h.modal, 0) };
+        }).filter(function (p) { return p.modal > 0; });
+      }
+      return [];
+    }
+
+    function computeRealMarketMetrics(mk, ck, lv) {
+      if (!lv || safeNum(lv.modal, 0) <= 0) return null;
+      var modal = Math.round(lv.modal);
+      var minP = Math.round(safeNum(lv.min, modal));
+      var maxP = Math.round(safeNum(lv.max, modal));
+      var pts = getRealPointsFor(mk, ck);
+
+      /* Case A: 2+ real historical days available -> true Day-over-Day % change */
+      if (pts.length >= 2) {
+        var prev = pts[pts.length - 2].modal;
+        var cur = modal || pts[pts.length - 1].modal;
+        var pct = prev > 0 ? (((cur - prev) / prev) * 100) : 0;
+        var max7 = Math.max.apply(null, pts.map(function (p) { return p.modal; }).concat([cur]));
+        var verdict = "watch";
+        if (pct >= 1.5 || (cur >= max7 * 0.985 && pct >= 0.4)) verdict = "sell";
+        else if (pct <= -1.0) verdict = "hold";
+        return {
+          mode: "history",
+          pct: pct,
+          badgeCls: pct > 0.4 ? "chg-up" : (pct < -0.4 ? "chg-down" : "chg-flat"),
+          badgeText: (pct > 0.05 ? "▲ +" : (pct < -0.05 ? "▼ -" : "● ")) + Math.abs(pct).toFixed(1) + "%",
+          verdict: verdict
+        };
+      }
+
+      /* Case B: 1st live day only -> true position within today's official AGMARKNET Min-Max spread */
+      if (maxP > minP) {
+        var pos = ((modal - minP) / (maxP - minP)) * 100;
+        if (pos >= 68) {
+          return { mode: "range", pct: null, badgeCls: "chg-up", badgeText: "▲ " + T("rngHigh"), verdict: "sell" };
+        }
+        if (pos <= 35) {
+          return { mode: "range", pct: null, badgeCls: "chg-down", badgeText: "▼ " + T("rngLow"), verdict: "hold" };
+        }
+        return { mode: "range", pct: null, badgeCls: "chg-flat", badgeText: "● " + T("rngMid"), verdict: "watch" };
+      }
+
+      return { mode: "single", pct: null, badgeCls: "chg-flat", badgeText: "● " + T("rngMid"), verdict: "watch" };
     }
 
     function normText(s) {
       return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     }
 
+    var MANDI_ALIASES = {
+      ahmedabad: ["ahmedabad","ahmadabad"],
+      bengaluru: ["bengaluru","bangalore"],
+      kolkata: ["kolkata","calcutta"],
+      vadodara: ["vadodara","baroda"],
+      azadpur: ["azadpur","delhi","nctofdelhi"],
+      lasalgaon: ["lasalgaon","niphad"],
+      kochi: ["kochi","ernakulam","cochin"],
+      bhubaneswar: ["bhubaneswar","khurda","khordha"],
+      guwahati: ["guwahati","kamrup"],
+      hisar: ["hisar","hissar"],
+      shimla: ["shimla","simla"],
+      prayagraj: ["prayagraj","allahabad"]
+    };
+
+    function placeMatches(normField, mk) {
+      if (!normField || normField.length < 3 || !MANDIS[mk]) return false;
+      var base = normText(MANDIS[mk].n.en.split("(")[0]);
+      var alts = MANDI_ALIASES[mk] || [base];
+      for (var i = 0; i < alts.length; i++) {
+        var a = alts[i];
+        if (a.length < 3) continue;
+        if (normField === a || normField.indexOf(a) >= 0 || a.indexOf(normField) >= 0) return true;
+      }
+      return false;
+    }
+
+    var CROP_AG_RULES = [
+      { id:"cotton",      inc:["cotton","kapas"], exc:["seed","oil","cake","yarn"] },
+      { id:"wheat",       inc:["wheat"], exc:["atta","flour","bran","daliya","maida","sooji"] },
+      { id:"soybean",     inc:["soyabean","soybean"], exc:["oil","cake","meal"] },
+      { id:"groundnut",   inc:["groundnut","peanut","mungfali"], exc:["oil","cake"] },
+      { id:"onion",       inc:["onion"], exc:["green","seed","leaf","leaves","spring"] },
+      { id:"tomato",      inc:["tomato"], exc:["sauce","paste"] },
+      { id:"paddy",       inc:["paddy","dhan"], exc:["husk","bran","straw"] },
+      { id:"mustard",     inc:["mustard","rapeseed","sarson","raya"], exc:["oil","cake","leaf","leaves","saag"] },
+      { id:"chana",       inc:["bengal gram","chana","kabuli chana","gram(whole)"], exc:["dal","flour","besan","green gram","black gram","red gram","raw","chholia"] },
+      { id:"sugarcane",   inc:["sugarcane","ganna"], exc:["juice","jaggery","gur"] },
+      { id:"potato",      inc:["potato"], exc:["sweet"] },
+      { id:"chilli",      inc:["dry chillies","dry chilli","red chilli","chilli red"], exc:["green","capsicum","powder"] },
+      { id:"maize",       inc:["maize","makka"], exc:["flour","oil","starch","green"] },
+      { id:"apple",       inc:["apple"], exc:["custard","wood","pine","star","rose","cashew"] },
+      { id:"coconut",     inc:["coconut"], exc:["oil","cake","tender","copra"] },
+      { id:"jeera",       inc:["cummin","cumin","jeera"], exc:["black","powder"] },
+      { id:"castor",      inc:["castor"], exc:["oil","cake"] },
+      { id:"sesame",      inc:["sesamum","sesame","gingelly","til("], exc:["oil","cake"] },
+      { id:"fennel",      inc:["soanf","saunf","fennel"], exc:["powder"] },
+      { id:"coriander",   inc:["corriander seed","coriander seed","coriander(seed)","dhaniya"], exc:["leaf","leaves","green","powder"] },
+      { id:"garlic",      inc:["garlic"], exc:["green","paste","powder"] },
+      { id:"turmeric",    inc:["turmeric","haldi"], exc:["powder"] },
+      { id:"ginger",      inc:["ginger"], exc:["powder"] },
+      { id:"isabgol",     inc:["isabgul","isabgol","psyllium"], exc:[] },
+      { id:"tobacco",     inc:["tobacco"], exc:[] },
+      { id:"bajra",       inc:["bajra","pearl millet","cumbu"], exc:["flour"] },
+      { id:"jowar",       inc:["jowar","sorghum"], exc:["flour"] },
+      { id:"barley",      inc:["barley","jau"], exc:["flour"] },
+      { id:"tur",         inc:["arhar","red gram","pigeon pea","tur/red"], exc:["dal"] },
+      { id:"moong",       inc:["green gram","moong","mung"], exc:["dal"] },
+      { id:"urad",        inc:["black gram","urd","urad"], exc:["dal"] },
+      { id:"masoor",      inc:["lentil","masur","masoor"], exc:["dal"] },
+      { id:"banana",      inc:["banana"], exc:["green","leaf","leaves","flower","stem"] },
+      { id:"mango",       inc:["mango"], exc:["raw","pickle","pulp"] },
+      { id:"pomegranate", inc:["pomegranate","anar"], exc:[] },
+      { id:"brinjal",     inc:["brinjal","eggplant"], exc:[] },
+      { id:"bhindi",      inc:["bhindi","ladies finger","okra"], exc:[] },
+      { id:"cabbage",     inc:["cabbage"], exc:[] },
+      { id:"cauliflower", inc:["cauliflower"], exc:[] },
+      { id:"lemon",       inc:["lemon","lime"], exc:["sweet"] }
+    ];
+
     function matchCropIdFromAg(agName) {
-      var low = String(agName || "").toLowerCase();
-      var clean = normText(low);
-      if (!clean) return "";
-      var keys = Object.keys(CROPS);
-      for (var i = 0; i < keys.length; i++) {
-        var ck = keys[i], c = CROPS[ck];
-        var agBase = c.ag.toLowerCase().split("(")[0].trim();
-        var enBase = c.n.en.toLowerCase().split("(")[0].trim();
-        if (low === c.ag.toLowerCase() || low.indexOf(agBase) >= 0 || agBase.indexOf(low) >= 0 || (enBase.length >= 3 && low.indexOf(enBase) >= 0)) {
-          return ck;
+      var low = String(agName || "").toLowerCase().trim();
+      if (!low) return "";
+      /* Special exact matches first */
+      if (low === "gram" || low === "chana") return "chana";
+      if (low === "til" || low === "sesame" || low === "sesamum") return "sesame";
+      if (low === "tur" || low === "arhar") return "tur";
+      if (low === "coriander" || low === "corriander") return "coriander";
+      if (low === "chilli" || low === "chillies") return "chilli";
+
+      for (var i = 0; i < CROP_AG_RULES.length; i++) {
+        var r = CROP_AG_RULES[i];
+        var hit = false;
+        for (var j = 0; j < r.inc.length; j++) {
+          if (low.indexOf(r.inc[j]) >= 0) { hit = true; break; }
         }
+        if (!hit) continue;
+        var blocked = false;
+        for (var k = 0; k < r.exc.length; k++) {
+          if (low.indexOf(r.exc[k]) >= 0) { blocked = true; break; }
+        }
+        if (!blocked) return r.id;
       }
       return "";
     }
@@ -2169,6 +2512,12 @@
     }
 
     /* ================= 4-TIER LIVE DATA ENGINE ================= */
+    var FALLBACK_JSON_URLS = [
+      "./live_mandi.json",
+      "https://krishimitralive.github.io/krishi-mitra-live/live_mandi.json",
+      "https://raw.githubusercontent.com/krishimitralive/krishi-mitra-live/main/live_mandi.json"
+    ];
+
     function ingestGithubRecords(j) {
       var parsed = parseAgRecords(j.records);
       if (!parsed.length) return false;
@@ -2184,6 +2533,7 @@
           if (p.cropId) {
             if (!availByState[stCode]) availByState[stCode] = {};
             availByState[stCode][p.cropId] = true;
+            setStateBestRec(stCode, p.cropId, p);
           }
         }
         if (p.cropId) {
@@ -2196,31 +2546,38 @@
         var m = MANDIS[mk];
         var stList = byState[m.st] || [];
         if (!stList.length) return;
-        var mNorm = normText(m.n.en.split("(")[0]);
         stList.forEach(function (p) {
           if (!p.cropId) return;
-          if (p.distNorm.indexOf(mNorm) >= 0 || mNorm.indexOf(p.distNorm) >= 0) {
-            setLiveRec(mk, p.cropId, p);
-          }
+          if (placeMatches(p.distNorm, mk)) setLiveRec(mk, p.cropId, p);
         });
         stList.forEach(function (p) {
           if (!p.cropId) return;
-          if (p.marketNorm.indexOf(mNorm) >= 0 || mNorm.indexOf(p.marketNorm) >= 0) {
-            setLiveRec(mk, p.cropId, p);
-          }
+          if (placeMatches(p.marketNorm, mk)) setLiveRec(mk, p.cropId, p);
         });
       });
 
       Object.keys(availByState).forEach(function (sc) {
-        state.liveAvailCropsByState[sc] = Object.keys(availByState[sc]);
+        var mergedAvail = {};
+        (state.liveAvailCropsByState[sc] || []).forEach(function (ck) { mergedAvail[ck] = true; });
+        Object.keys(availByState[sc]).forEach(function (ck) { mergedAvail[ck] = true; });
+        state.liveAvailCropsByState[sc] = Object.keys(mergedAvail);
       });
       Object.keys(byCrop).forEach(function (ck) {
-        state.liveCropRows[ck] = byCrop[ck].slice(0, 20);
+        var existingC = Array.isArray(state.liveCropRows[ck]) ? state.liveCropRows[ck] : [];
+        var comb = byCrop[ck].concat(existingC);
+        var seenC = {};
+        state.liveCropRows[ck] = comb.filter(function (r) {
+          var k = (r.marketNorm || normText(r.marketName)) + "|" + String(r.stateName || "").toLowerCase();
+          if (seenC[k]) return false;
+          seenC[k] = true;
+          return true;
+        }).slice(0, 40);
       });
       Object.keys(byState).forEach(function (sc) {
-        var stList = byState[sc];
-        var curCropRows = stList.filter(function (p) { return p.cropId === state.crop; });
-        state.liveRowsByState[sc] = (curCropRows.length ? curCropRows : stList).slice(0, 12).map(function (p) {
+        mergeIntoStatePool(sc, byState[sc]);
+        var pool = state.liveStatePool[sc] || byState[sc];
+        var curCropRows = pool.filter(function (p) { return p.cropId === state.crop; });
+        state.liveRowsByState[sc] = (curCropRows.length ? curCropRows : pool).slice(0, 12).map(function (p) {
           return { market: p.marketName, district: p.district, commodity: p.commodity, variety: p.variety, min: p.min, modal: p.modal, max: p.max, date: p.date };
         });
       });
@@ -2229,26 +2586,33 @@
         Object.keys(j.history).forEach(function (hk) {
           var parts = hk.split("__");
           if (parts.length < 2) return;
-          var mNormH = normText(parts[0]);
-          var ckH = matchCropIdFromAg(parts[1]);
-          if (!ckH) return;
-          var mkH = mandiKeys.find(function (mk) {
-            var mn = normText(MANDIS[mk].n.en.split("(")[0]);
-            return mNormH.indexOf(mn) >= 0 || mn.indexOf(mNormH) >= 0;
-          });
-          if (!mkH) return;
           var arr = Array.isArray(j.history[hk]) ? j.history[hk] : [];
           if (!arr.length) return;
-          state.realHistory[mkH + "__" + ckH] = arr.slice(-7).map(function (x) {
+          var ckH = matchCropIdFromAg(parts[1]);
+          if (!ckH) return;
+          var cleanPts = arr.slice(-7).map(function (x) {
             var pr = Math.round(safeNum(x.price != null ? x.price : x.modal, 0));
             return { date: String(x.date || ""), modal: pr, min: pr, max: pr };
           }).filter(function (x) { return x.modal > 0; });
+          if (!cleanPts.length) return;
+
+          if (parts[0].indexOf("state:") === 0) {
+            var stRaw = parts[0].slice(6).trim().toLowerCase();
+            var stC = EXTRA_STATES_MAP[stRaw];
+            if (stC) state.realHistory["st_" + stC + "__" + ckH] = cleanPts;
+            return;
+          }
+          var mNormH = normText(parts[0]);
+          if (!mNormH || mNormH.length < 3) return;
+          var mkH = mandiKeys.find(function (mk) { return placeMatches(mNormH, mk); });
+          if (mkH) state.realHistory[mkH + "__" + ckH] = cleanPts;
         });
         persistHistory();
       }
 
-      if (getLiveRec(state.mandi, state.crop)) {
-        archiveRealDailyPrice(state.mandi, state.crop, getLiveRec(state.mandi, state.crop));
+      var resolvedNow = resolveLiveRec(state.mandi, state.crop);
+      if (resolvedNow && resolvedNow.rec) {
+        archiveRealDailyPrice(state.mandi, state.crop, resolvedNow.rec, resolvedNow.histKey);
       }
       state.liveSrc = "github";
       state.liveTime = j.updated_at || j.updated_at_ist || (getIstDateStr() + " " + getIstTimeStr());
@@ -2257,81 +2621,186 @@
       return true;
     }
 
-    async function fetchGithubJson() {
-      var url = (state.jsonUrl || "./live_mandi.json").trim();
-      if (!url) return false;
-      try {
-        var sep = url.indexOf("?") >= 0 ? "&" : "?";
-        var r = await fetchWithTimeout(url + sep + "t=" + Date.now(), 6000);
-        if (!r.ok) return false;
-        var j = await r.json();
-        if (!j) return false;
-        state.githubDb = j;
-        if (Array.isArray(j.records) && j.records.length) {
-          return ingestGithubRecords(j);
-        }
-        if (!j.markets) return false;
-        var stCode = MANDIS[state.mandi].st;
-        var stEn = AG_STATE_MAP[stCode] || STATES[stCode].en;
-        var foundAny = false;
-        Object.keys(MANDIS).filter(function (mk) { return MANDIS[mk].st === stCode; }).forEach(function (mk) {
-          var e = matchGithubEntry(mk, state.crop);
-          if (e && e.latest && safeNum(e.latest.modal, 0) > 0) {
-            var rec = { marketName: e.market, variety: e.variety || "", min: safeNum(e.latest.min, e.latest.modal), max: safeNum(e.latest.max, e.latest.modal), modal: safeNum(e.latest.modal, 0), date: e.latest.display_date || e.latest.date || "", source: "github" };
-            setLiveRec(mk, state.crop, rec);
-            archiveRealDailyPrice(mk, state.crop, rec);
-            foundAny = true;
+    async function fetchGithubJson(force) {
+      if (!force && state.githubDb && Array.isArray(state.githubDb.records) && state.githubDb.records.length && (Date.now() - state.ghLastFetchMs < 60000)) {
+        return ingestGithubRecords(state.githubDb);
+      }
+      var candidates = [];
+      var custom = (state.jsonUrl || "").trim();
+      if (custom) candidates.push(custom);
+      FALLBACK_JSON_URLS.forEach(function (u) {
+        if (candidates.indexOf(u) < 0) candidates.push(u);
+      });
+
+      for (var i = 0; i < candidates.length; i++) {
+        var url = candidates[i];
+        try {
+          var sep = url.indexOf("?") >= 0 ? "&" : "?";
+          var r = await fetchWithTimeout(url + sep + "t=" + Date.now(), 6500);
+          if (!r.ok) continue;
+          var j = await r.json();
+          if (!j) continue;
+          state.githubDb = j;
+          state.ghLastFetchMs = Date.now();
+          if (Array.isArray(j.records) && j.records.length) {
+            return ingestGithubRecords(j);
           }
-        });
-        if (j.state_latest && Array.isArray(j.state_latest[stEn])) state.liveRowsByState[stCode] = j.state_latest[stEn].slice(0, 10);
-        if (foundAny) {
-          state.liveSrc = "github";
-          state.liveTime = j.updated_at_ist || j.updated_at || (getIstDateStr() + " " + getIstTimeStr());
-          state.lastSyncIstDate = getIstDateStr();
-          persistCache();
-          return true;
-        }
-      } catch (err) {}
+          if (j.markets) {
+            var stCode = MANDIS[state.mandi].st;
+            var stEn = AG_STATE_MAP[stCode] || STATES[stCode].en;
+            var foundAny = false;
+            Object.keys(MANDIS).filter(function (mk) { return MANDIS[mk].st === stCode; }).forEach(function (mk) {
+              var e = matchGithubEntry(mk, state.crop);
+              if (e && e.latest && safeNum(e.latest.modal, 0) > 0) {
+                var rec = { marketName: e.market, variety: e.variety || "", min: safeNum(e.latest.min, e.latest.modal), max: safeNum(e.latest.max, e.latest.modal), modal: safeNum(e.latest.modal, 0), date: e.latest.display_date || e.latest.date || "", source: "github" };
+                setLiveRec(mk, state.crop, rec);
+                setStateBestRec(stCode, state.crop, rec);
+                archiveRealDailyPrice(mk, state.crop, rec);
+                foundAny = true;
+              }
+            });
+            if (j.state_latest && Array.isArray(j.state_latest[stEn])) state.liveRowsByState[stCode] = j.state_latest[stEn].slice(0, 10);
+            if (foundAny) {
+              state.liveSrc = "github";
+              state.liveTime = j.updated_at_ist || j.updated_at || (getIstDateStr() + " " + getIstTimeStr());
+              state.lastSyncIstDate = getIstDateStr();
+              persistCache();
+              return true;
+            }
+          }
+        } catch (err) {}
+      }
       return false;
     }
 
     async function queryAgmarkUrl(url) {
+      var directStatus = 0;
       try {
-        var r = await fetchWithTimeout(url, 8000);
-        if (r.ok) return await r.json();
-      } catch (e) {}
-      var pr = await fetchWithTimeout("https://api.allorigins.win/raw?url=" + encodeURIComponent(url), 8000);
-      if (!pr.ok) throw new Error("Proxy failed");
-      return await pr.json();
+        var r = await fetchWithTimeout(url, 10000);
+        directStatus = r.status;
+        if (r.ok) {
+          var j = await r.json();
+          if (j && Array.isArray(j.records)) return j;
+        }
+        if (directStatus === 429) throw new Error("Rate limited (429)");
+      } catch (e) {
+        if (directStatus === 429) throw e;
+      }
+      var proxies = [
+        "https://corsproxy.io/?" + encodeURIComponent(url),
+        "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
+      ];
+      for (var i = 0; i < proxies.length; i++) {
+        try {
+          var pr = await fetchWithTimeout(proxies[i], 9000);
+          if (pr.ok) {
+            var pj = await pr.json();
+            if (pj && Array.isArray(pj.records)) return pj;
+          }
+        } catch (pe) {}
+      }
+      throw new Error("AGMARKNET unreachable");
     }
 
     function parseAgRecords(rawRecs) {
       return (Array.isArray(rawRecs) ? rawRecs : []).map(function (r) {
-        var mod = Math.round(safeNum(r.modal_price, 0));
+        if (!r || typeof r !== "object") return null;
+        var mod = Math.round(safeNum(r.modal_price != null ? r.modal_price : r.Modal_Price, 0));
         if (mod <= 0) return null;
-        var mkt = String(r.market || "").trim();
-        var dist = String(r.district || "").trim();
-        var comm = String(r.commodity || "").trim();
+        var mkt = String(r.market != null ? r.market : (r.Market || "")).trim();
+        var dist = String(r.district != null ? r.district : (r.District || "")).trim();
+        var stN = String(r.state != null ? r.state : (r.State || "")).trim();
+        var comm = String(r.commodity != null ? r.commodity : (r.Commodity || "")).trim();
+        var vari = String(r.variety != null ? r.variety : (r.Variety || "")).trim();
+        var dt = String(r.arrival_date != null ? r.arrival_date : (r.Arrival_Date || "")).trim();
+        var mn = Math.round(safeNum(r.min_price != null ? r.min_price : r.Min_Price, mod));
+        var mx = Math.round(safeNum(r.max_price != null ? r.max_price : r.Max_Price, mod));
+        if (mn <= 0) mn = mod;
+        if (mx <= 0) mx = mod;
         return {
           marketName: mkt || dist,
           district: dist,
-          stateName: String(r.state || "").trim(),
+          stateName: stN,
           marketNorm: normText(mkt),
           distNorm: normText(dist),
           commodity: comm,
           cropId: matchCropIdFromAg(comm),
-          variety: String(r.variety || "").trim(),
-          min: Math.round(safeNum(r.min_price, mod)),
-          max: Math.round(safeNum(r.max_price, mod)),
+          variety: vari,
+          min: Math.min(mn, mod),
+          max: Math.max(mx, mod),
           modal: mod,
-          date: String(r.arrival_date || "").trim(),
+          date: dt,
           source: "live"
         };
       }).filter(Boolean);
     }
 
+    function mergeParsedLive(parsed, stCode, reqCrop) {
+      if (!Array.isArray(parsed) || !parsed.length) return;
+      var availMap = {};
+      (state.liveAvailCropsByState[stCode] || []).forEach(function (ck) { availMap[ck] = true; });
+      var stateMandis = Object.keys(MANDIS).filter(function (mk) { return MANDIS[mk].st === stCode; });
+
+      parsed.forEach(function (p) {
+        var pStCode = EXTRA_STATES_MAP[String(p.stateName || "").toLowerCase()] || "";
+        if (p.cropId && pStCode) setStateBestRec(pStCode, p.cropId, p);
+        if (p.cropId && pStCode === stCode) availMap[p.cropId] = true;
+      });
+
+      stateMandis.forEach(function (mk) {
+        parsed.forEach(function (p) {
+          if (!p.cropId) return;
+          var pStCode = EXTRA_STATES_MAP[String(p.stateName || "").toLowerCase()] || "";
+          if (pStCode && pStCode !== stCode) return;
+          if (placeMatches(p.distNorm, mk)) setLiveRec(mk, p.cropId, p);
+        });
+        parsed.forEach(function (p) {
+          if (!p.cropId) return;
+          var pStCode = EXTRA_STATES_MAP[String(p.stateName || "").toLowerCase()] || "";
+          if (pStCode && pStCode !== stCode) return;
+          if (placeMatches(p.marketNorm, mk)) setLiveRec(mk, p.cropId, p);
+        });
+      });
+
+      var availKeys = Object.keys(availMap);
+      if (availKeys.length) state.liveAvailCropsByState[stCode] = availKeys;
+
+      var stOnly = parsed.filter(function (p) {
+        var pStCode = EXTRA_STATES_MAP[String(p.stateName || "").toLowerCase()] || "";
+        return !pStCode || pStCode === stCode;
+      });
+      if (stOnly.length) {
+        mergeIntoStatePool(stCode, stOnly);
+        var poolNow = state.liveStatePool[stCode] || stOnly;
+        var stCropRows = poolNow.filter(function (p) { return p.cropId === reqCrop; });
+        var tableSrc = stCropRows.length ? stCropRows : poolNow;
+        if (tableSrc.length) {
+          state.liveRowsByState[stCode] = tableSrc.slice(0, 12).map(function (p) {
+            return { market: p.marketName, district: p.district, commodity: p.commodity, variety: p.variety, min: p.min, modal: p.modal, max: p.max, date: p.date };
+          });
+        }
+      }
+
+      var matchingCrop = parsed.filter(function (p) { return p.cropId === reqCrop; });
+      if (matchingCrop.length) {
+        var existing = Array.isArray(state.liveCropRows[reqCrop]) ? state.liveCropRows[reqCrop] : [];
+        var merged = matchingCrop.concat(existing);
+        var seen = {};
+        state.liveCropRows[reqCrop] = merged.filter(function (r) {
+          var k = r.marketNorm + "|" + r.stateName + "|" + r.modal;
+          if (seen[k]) return false;
+          seen[k] = true;
+          return true;
+        }).slice(0, 25);
+      }
+    }
+
     async function syncLiveData(manual) {
-      if (state.fetching) return;
+      if (state.fetching) {
+        state.pendingSync = true;
+        if (manual) state.pendingManual = true;
+        return;
+      }
       state.fetching = true;
       ["btnStripRefresh","btnTableRefresh"].forEach(function (id) { if ($(id)) $(id).classList.add("spinning"); });
       var diag = $("apiDiagMsg");
@@ -2339,82 +2808,80 @@
       var reqCrop = state.crop;
       var stCode = MANDIS[reqMandi].st;
       var agState = AG_STATE_MAP[stCode] || STATES[stCode].en;
+      var agComm = CROPS[reqCrop].ag;
       try {
-        /* Tier 1: GitHub live_mandi.json */
-        var ghOk = await fetchGithubJson();
-        if (ghOk) {
+        /* Tier 1: GitHub live_mandi.json (fast, zero rate-limit, carries forward yesterday's prices with date!) */
+        var ghOk = await fetchGithubJson(Boolean(manual));
+        var resolvedGh = resolveLiveRec(reqMandi, reqCrop);
+        var ghHasToday = Boolean(resolvedGh && resolvedGh.rec && isTodayAgDate(resolvedGh.rec.date));
+        if (ghOk && resolvedGh && ((resolvedGh.matchType === "exact" && ghHasToday) || (!manual && ghHasToday))) {
           if (diag) { diag.style.display = "block"; diag.textContent = "✅ " + T("srcGh") + " — " + state.liveTime; }
           if (manual) showToast("✅ " + T("srcGh"));
           return;
         }
-        /* Tier 2: State-Specific Direct AGMARKNET API Batch (limit=500) */
+
+        /* Tier 2: Direct Own-State AGMARKNET API (checks if today's rate arrived since last GitHub sync) */
         var key = (state.apiKey || "").trim();
         if (!key) {
-          state.liveSrc = getLiveRec(reqMandi, reqCrop) ? "cache" : "off";
-          if (diag) { diag.style.display = "block"; diag.textContent = T("noKeyTitle"); }
+          if (!ghOk) {
+            state.liveSrc = resolveLiveRec(reqMandi, reqCrop) ? "cache" : "off";
+            if (diag) { diag.style.display = "block"; diag.textContent = T("noKeyTitle"); }
+          }
           return;
         }
-        var j = await queryAgmarkUrl(AG_URL + "?api-key=" + encodeURIComponent(key) + "&format=json&limit=500&filters[state]=" + encodeURIComponent(agState));
-        var parsed = parseAgRecords(j && j.records);
 
-        var availSet = {};
-        if (parsed.length) {
-          var stateMandis = Object.keys(MANDIS).filter(function (mk) { return MANDIS[mk].st === stCode; });
-          stateMandis.forEach(function (mk) {
-            var mNorm = normText(MANDIS[mk].n.en.split("(")[0]);
-            var mktMatches = parsed.filter(function (p) {
-              return p.cropId && (p.marketNorm.indexOf(mNorm) >= 0 || mNorm.indexOf(p.marketNorm) >= 0);
-            });
-            var distMatches = parsed.filter(function (p) {
-              return p.cropId && (p.distNorm.indexOf(mNorm) >= 0 || mNorm.indexOf(p.distNorm) >= 0);
-            });
-            distMatches.forEach(function (p) { setLiveRec(mk, p.cropId, p); availSet[p.cropId] = true; });
-            mktMatches.forEach(function (p) { setLiveRec(mk, p.cropId, p); availSet[p.cropId] = true; });
-            if (getLiveRec(mk, reqCrop)) archiveRealDailyPrice(mk, reqCrop, getLiveRec(mk, reqCrop));
-          });
-          parsed.forEach(function (p) { if (p.cropId) availSet[p.cropId] = true; });
-          state.liveAvailCropsByState[stCode] = Object.keys(availSet);
+        var gotAnyDirect = false;
 
-          var cropRows = parsed.filter(function (p) { return p.cropId === reqCrop; });
-          state.liveRowsByState[stCode] = (cropRows.length ? cropRows : parsed).slice(0, 12).map(function (p) {
-            return { market: p.marketName, district: p.district, commodity: p.commodity, variety: p.variety, min: p.min, modal: p.modal, max: p.max, date: p.date };
-          });
-          if (cropRows.length) state.liveCropRows[reqCrop] = cropRows.slice(0, 12);
-        }
+        /* 2A: Targeted Own-State + Crop query */
+        try {
+          var jExact = await queryAgmarkUrl(
+            AG_URL + "?api-key=" + encodeURIComponent(key) +
+            "&format=json&limit=100&filters[state]=" + encodeURIComponent(agState) +
+            "&filters[commodity]=" + encodeURIComponent(agComm)
+          );
+          var pExact = parseAgRecords(jExact && jExact.records);
+          if (pExact.length) {
+            mergeParsedLive(pExact, stCode, reqCrop);
+            gotAnyDirect = true;
+          }
+        } catch (eExact) {}
 
-        /* Secondary targeted live query if selected crop had no arrival in this state batch */
-        if (!getLiveRec(reqMandi, reqCrop)) {
+        /* 2B: Own-State batch if state pool is empty or manual refresh */
+        if (!state.liveStatePool[stCode] || !state.liveStatePool[stCode].length || manual) {
           try {
-            var agComm = CROPS[reqCrop].ag;
-            var j2 = await queryAgmarkUrl(AG_URL + "?api-key=" + encodeURIComponent(key) + "&format=json&limit=100&filters[commodity]=" + encodeURIComponent(agComm));
-            var parsed2 = parseAgRecords(j2 && j2.records);
-            if (parsed2.length) {
-              state.liveCropRows[reqCrop] = parsed2.slice(0, 12);
-              var mNormCur = normText(MANDIS[reqMandi].n.en.split("(")[0]);
-              var exactCur = parsed2.find(function (p) {
-                return p.marketNorm.indexOf(mNormCur) >= 0 || mNormCur.indexOf(p.marketNorm) >= 0 || p.distNorm.indexOf(mNormCur) >= 0;
-              });
-              if (exactCur) {
-                setLiveRec(reqMandi, reqCrop, exactCur);
-                archiveRealDailyPrice(reqMandi, reqCrop, exactCur);
-              }
+            var jSt = await queryAgmarkUrl(
+              AG_URL + "?api-key=" + encodeURIComponent(key) +
+              "&format=json&limit=500&filters[state]=" + encodeURIComponent(agState)
+            );
+            var pSt = parseAgRecords(jSt && jSt.records);
+            if (pSt.length) {
+              mergeParsedLive(pSt, stCode, reqCrop);
+              gotAnyDirect = true;
             }
-          } catch (e2) {}
+          } catch (eSt) {}
         }
 
-        if (parsed.length || (state.liveCropRows[reqCrop] && state.liveCropRows[reqCrop].length)) {
+        var finalRes = resolveLiveRec(reqMandi, reqCrop);
+        if (finalRes && finalRes.rec) {
+          archiveRealDailyPrice(reqMandi, reqCrop, finalRes.rec, finalRes.histKey);
+        }
+
+        if (gotAnyDirect) {
           state.liveSrc = "live";
           state.liveTime = getIstDateStr() + " " + getIstTimeStr();
           state.lastSyncIstDate = getIstDateStr();
           persistCache();
-          if (diag) { diag.style.display = "block"; diag.textContent = "✅ " + T("srcAg") + " (" + agState + ": " + parsed.length + ")"; }
-          if (manual) showToast("✅ " + T("srcAg") + " • " + agState);
+          if (diag) { diag.style.display = "block"; diag.textContent = "✅ " + T("srcAg") + " (" + agState + ")"; }
+          if (manual) showToast("✅ " + T("srcAg") + " • " + STATES[stCode][state.lang]);
+        } else if (ghOk) {
+          if (diag) { diag.style.display = "block"; diag.textContent = "✅ " + T("srcGh") + " — " + state.liveTime; }
+          if (manual) showToast("✅ " + T("srcGh"));
         } else {
-          state.liveSrc = getLiveRec(reqMandi, reqCrop) ? "cache" : "off";
+          state.liveSrc = finalRes ? "cache" : "off";
           if (diag) { diag.style.display = "block"; diag.textContent = "ℹ️ " + (state.liveSrc === "cache" ? T("cache") : T("liveOff")); }
         }
       } catch (e) {
-        state.liveSrc = getLiveRec(reqMandi, reqCrop) ? "cache" : "off";
+        state.liveSrc = resolveLiveRec(reqMandi, reqCrop) ? "cache" : "off";
         if (diag) { diag.style.display = "block"; diag.textContent = "ℹ️ " + (state.liveSrc === "cache" ? T("cache") : T("liveOff")); }
       } finally {
         state.fetching = false;
@@ -2422,11 +2889,18 @@
         updateSyncUI();
         renderMandiTab();
         renderAlertsTab();
+        if (state.pendingSync) {
+          var nextMan = state.pendingManual;
+          state.pendingSync = false;
+          state.pendingManual = false;
+          syncLiveData(nextMan);
+        }
       }
     }
 
     function updateSyncUI() {
-      var lv = getLiveRec(state.mandi, state.crop);
+      var resObj = resolveLiveRec(state.mandi, state.crop);
+      var lv = resObj ? resObj.rec : null;
       var isGh = lv && lv.source === "github";
       var isL = state.liveSrc === "live" || state.liveSrc === "github" || (lv && lv.source === "live");
       var isC = !isL && (state.liveSrc === "cache" || Boolean(lv));
@@ -2529,7 +3003,7 @@
     function renderStaticLabels() {
       var m = {
         navMandi:"m1", navWeather:"m2", navFert:"m3", navDoctor:"m4", navYojana:"m5", navAlerts:"m6",
-        stripRefreshLbl:"refresh", slotMorning:"s1", slotNoon:"s2", slotEvening:"s3",
+        stripRefreshLbl:"refresh", slotMorning:"s1", slotNoon:"s2", slotEvening:"s3", slotScheduleNote:"slotNote",
         lblMin:"minP", lblMax:"maxP", btnShareLbl:"shareBtn", btnHeroListenLbl:"listen",
         chartTitle:"chT", chartSub:"chS", nearbyTitle:"nbT", nearbySub:"nbS",
         apmcTitle:"apmcT", apmcSub:"apmcS", thMandi:"thM", thCrop:"thC", thModal:"thP", thDate:"thD",
@@ -2586,7 +3060,7 @@
       });
       if (cropKeys.length) {
         $("cropStrip").innerHTML = cropKeys.map(function (ck) {
-          return '<button type="button" class="crop-pill' + (ck === state.crop ? " active" : "") + '" data-ck="' + ck + '">' + CROPS[ck].ic + " " + escHtml(CROPS[ck].n[state.lang]) + "</button>";
+          return '<button type="button" class="crop-pill' + (ck === state.crop ? " active" : "") + '" data-ck="' + ck + '">' + cropIconHtml(ck) + " " + escHtml(CROPS[ck].n[state.lang]) + "</button>";
         }).join("");
         $("cropStrip").querySelectorAll(".crop-pill").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -2600,37 +3074,56 @@
         $("cropStrip").innerHTML = '<div class="crop-empty">' + escHtml(T("noCrop")) + "</div>";
       }
 
+      var activeIstSlot = getActiveIstSlot();
+      state.slot = activeIstSlot;
       document.querySelectorAll(".slot-btn").forEach(function (b) {
-        b.classList.toggle("active", b.getAttribute("data-slot") === state.slot);
+        b.classList.toggle("active", b.getAttribute("data-slot") === activeIstSlot);
       });
 
-      var price = getRate(state.crop, state.mandi);
-      var lv = getLiveRec(state.mandi, state.crop);
+      var resolved = resolveLiveRec(state.mandi, state.crop);
+      var lv = resolved ? resolved.rec : null;
+      var price = lv ? Math.round(lv.modal) : null;
       var hasLive = price !== null && lv !== null;
-      var chg = CROPS[state.crop].d;
+      var metrics = hasLive ? computeRealMarketMetrics(state.mandi, state.crop, lv) : null;
 
-      $("heroCropMandi").textContent = CROPS[state.crop].ic + " " + CROPS[state.crop].n[state.lang] + " • " + MANDIS[state.mandi].n[state.lang];
+      var displayMandiLabel = MANDIS[state.mandi].n[state.lang];
+      if (hasLive && resolved.matchType !== "exact" && lv.marketName) {
+        displayMandiLabel = localizePlace(lv.marketName) + (lv.stateName ? " (" + localizeState(lv.stateName) + ")" : "");
+      }
+      $("heroCropMandi").innerHTML = cropIconHtml(state.crop) + " " + escHtml(CROPS[state.crop].n[state.lang] + " • " + displayMandiLabel);
       $("heroPrice").textContent = hasLive ? formatINR(price) : "--";
       $("heroUnit").textContent = hasLive ? (" / " + T("qtl")) : "";
       var cb = $("heroChange");
-      if (hasLive) {
+      if (hasLive && metrics) {
         cb.style.display = "inline-flex";
-        cb.className = "chg-badge " + (chg > 0.4 ? "chg-up" : (chg < -0.4 ? "chg-down" : "chg-flat"));
-        cb.textContent = (chg >= 0 ? "▲ +" : "▼ ") + Math.abs(chg).toFixed(1) + "%";
+        cb.className = "chg-badge " + metrics.badgeCls;
+        cb.textContent = metrics.badgeText;
         $("valMin").textContent = formatINR(lv.min);
         $("valMax").textContent = formatINR(lv.max);
         $("heroLiveMeta").style.display = "flex";
-        $("heroLiveMeta").innerHTML = "<span>🟢 " + escHtml(state.liveSrc === "cache" ? T("cache") : T("live")) + " • 🏛️ " + escHtml(lv.marketName ? localizePlace(lv.marketName) : MANDIS[state.mandi].n[state.lang]) + "</span>" +
+        var dispDate = formatAgDisplayDate(lv.date) || lv.date || "";
+        var recKeyD = parseAgDateKey(lv.date);
+        var isPrevDay = Boolean(recKeyD && recKeyD < getIstDateStr());
+        var prevBanner = isPrevDay
+          ? '<span style="width:100%;color:#92400e;">📅 ' + escHtml(T("prevDayBanner").replace("{d}", dispDate)) + "</span>"
+          : "";
+        var fbBanner = resolved.matchType === "state"
+          ? '<span style="width:100%;color:#92400e;">ℹ️ ' + escHtml(T("stateFallbackNote")) + "</span>"
+          : "";
+        var statusDot = isPrevDay ? "🟡 " + escHtml(T("prevTag")) : ("🟢 " + escHtml(state.liveSrc === "cache" ? T("cache") : T("live")));
+        $("heroLiveMeta").innerHTML = prevBanner + fbBanner +
+          "<span>" + statusDot + " • 🏛️ " + escHtml(lv.marketName ? localizePlace(lv.marketName) : MANDIS[state.mandi].n[state.lang]) +
+          (lv.stateName ? " (" + escHtml(localizeState(lv.stateName)) + ")" : "") + "</span>" +
           (lv.variety ? "<span>• " + escHtml(localizeVariety(lv.variety)) + "</span>" : "") +
-          (lv.date ? "<span>• 📅 " + escHtml(lv.date) + "</span>" : "");
+          (dispDate ? "<span>• 📅 " + escHtml(dispDate) + "</span>" : "");
         $("noLiveBox").classList.remove("show");
         $("verdictBox").style.display = "block";
         var vb = $("verdictBox");
-        if (chg >= 1.5) {
+        if (metrics.verdict === "sell") {
           vb.className = "verdict-box verdict-sell";
           $("verdictHead").textContent = T("vSell");
           $("verdictDesc").textContent = T("vSellD");
-        } else if (chg <= -0.8) {
+        } else if (metrics.verdict === "hold") {
           vb.className = "verdict-box verdict-hold";
           $("verdictHead").textContent = T("vHold");
           $("verdictDesc").textContent = T("vHoldD");
@@ -2654,7 +3147,7 @@
         } else if (availCrops.length) {
           boxHtml += '<div class="live-avail-lbl">' + escHtml(T("availCropsLbl")) + '</div><div class="live-avail-pills">' +
             availCrops.map(function (ck) {
-              return '<button type="button" class="live-avail-pill" data-avck="' + ck + '">' + CROPS[ck].ic + " " + escHtml(CROPS[ck].n[state.lang]) + "</button>";
+              return '<button type="button" class="live-avail-pill" data-avck="' + ck + '">' + cropIconHtml(ck) + " " + escHtml(CROPS[ck].n[state.lang]) + "</button>";
             }).join("") + "</div>";
         }
         $("noLiveBox").innerHTML = boxHtml;
@@ -2676,17 +3169,16 @@
     }
 
     function render7DayChart(todayPrice) {
-      var gh = matchGithubEntry(state.mandi, state.crop);
-      var pts = [];
-      var storedHist = getRealHistoryFor(state.mandi, state.crop);
-      if (gh && Array.isArray(gh.history_7d) && gh.history_7d.length) {
-        pts = gh.history_7d.slice(-7).map(function (h) {
-          return { label: String(h.display_date || h.date || "").slice(0, 5), val: safeNum(h.modal, 0), real: true };
-        }).filter(function (p) { return p.val > 0; });
-      } else if (Array.isArray(storedHist) && storedHist.length) {
-        pts = storedHist.slice(-7).map(function (h) {
-          return { label: String(h.date || "").slice(5), val: safeNum(h.modal, 0), real: true };
-        }).filter(function (p) { return p.val > 0; });
+      var rawPts = getRealPointsFor(state.mandi, state.crop);
+      var pts = rawPts.map(function (h) {
+        var dStr = String(h.date || "");
+        var lbl = dStr.length >= 10 ? dStr.slice(5) : dStr.slice(0, 5);
+        return { label: lbl, val: safeNum(h.modal, 0), real: true };
+      }).filter(function (p) { return p.val > 0; });
+      if (!pts.length && todayPrice && todayPrice > 0) {
+        var curResC = resolveLiveRec(state.mandi, state.crop);
+        var cDateK = (curResC && curResC.rec && parseAgDateKey(curResC.rec.date)) || getIstDateStr();
+        pts = [{ label: cDateK.slice(5), val: todayPrice, real: true }];
       }
 
       if (!pts.length) {
@@ -2741,57 +3233,116 @@
 
     function renderNearbyMandis(curPrice) {
       var curM = MANDIS[state.mandi];
-      var liveMandis = Object.keys(MANDIS).filter(function (k) {
-        return k !== state.mandi && getRate(state.crop, k) !== null;
+      var stCode = curM.st;
+      var curStEn = (AG_STATE_MAP[stCode] || STATES[stCode].en).toLowerCase();
+      var seenNames = {};
+      var curMNorm = normText(curM.n.en.split("(")[0]);
+      seenNames[curMNorm] = true;
+
+      /* 1) Other built-in mandis STRICTLY IN THE SAME STATE */
+      var sameStateMandis = Object.keys(MANDIS).filter(function (k) {
+        return k !== state.mandi && MANDIS[k].st === stCode && getRate(state.crop, k) !== null;
       }).map(function (k) {
         var m = MANDIS[k];
+        var rec = getLiveRec(k, state.crop);
         var km = haversineKm(curM.lat, curM.lon, m.lat, m.lon);
-        var rate = getRate(state.crop, k);
+        var rate = Math.round(rec.modal);
         var trans = Math.round(km * 1.6);
         var net = curPrice !== null ? ((rate - curPrice) - trans) : null;
-        return { name: m.n[state.lang], sub: km + " km • 🚚 " + formatINR(trans), rate: rate, net: net };
-      }).sort(function (a, b) { return b.rate - a.rate; }).slice(0, 5);
+        var dDisp = formatAgDisplayDate(rec.date);
+        seenNames[normText(m.n.en.split("(")[0])] = true;
+        if (rec.marketNorm) seenNames[rec.marketNorm] = true;
+        return {
+          name: m.n[state.lang],
+          sub: km + " km • 🚚 " + formatINR(trans) + (dDisp ? " • 📅 " + dDisp : ""),
+          rate: rate,
+          dateKey: parseAgDateKey(rec.date),
+          net: net
+        };
+      });
 
-      if (!liveMandis.length && Array.isArray(state.liveCropRows[state.crop]) && state.liveCropRows[state.crop].length) {
-        var curStEn = (AG_STATE_MAP[curM.st] || STATES[curM.st].en).toLowerCase();
-        var sortedCropRows = state.liveCropRows[state.crop].slice().sort(function (a, b) {
-          var aSame = String(a.stateName || "").toLowerCase() === curStEn ? 1 : 0;
-          var bSame = String(b.stateName || "").toLowerCase() === curStEn ? 1 : 0;
-          if (bSame !== aSame) return bSame - aSame;
-          return safeNum(b.modal, 0) - safeNum(a.modal, 0);
-        });
-        liveMandis = sortedCropRows.slice(0, 5).map(function (r) {
-          var locMkt = localizePlace(r.marketName);
-          var locSt = r.stateName ? localizeState(r.stateName) : "";
-          var locDist = r.district ? localizePlace(r.district) : "";
-          return {
-            name: locMkt + (locSt ? " (" + locSt + ")" : ""),
-            sub: (locDist ? locDist + " • " : "") + "📅 " + (r.date || "-"),
-            rate: r.modal,
-            net: null
-          };
+      /* 2) All other APMCs STRICTLY IN THE SAME STATE for this crop (from liveStatePool + liveCropRows) */
+      var pool = Array.isArray(state.liveStatePool[stCode]) ? state.liveStatePool[stCode] : [];
+      var extraSameState = pool.filter(function (r) {
+        return r.cropId === state.crop && safeNum(r.modal, 0) > 0;
+      });
+      if (Array.isArray(state.liveCropRows[state.crop])) {
+        state.liveCropRows[state.crop].forEach(function (r) {
+          if (safeNum(r.modal, 0) > 0 && String(r.stateName || "").toLowerCase() === curStEn) {
+            extraSameState.push(r);
+          }
         });
       }
+      extraSameState.sort(function (a, b) {
+        var da = parseAgDateKey(a.date), db = parseAgDateKey(b.date);
+        if (db !== da) return db > da ? 1 : -1;
+        return safeNum(b.modal, 0) - safeNum(a.modal, 0);
+      });
+      extraSameState.forEach(function (r) {
+        if (sameStateMandis.length >= 6) return;
+        var mn = r.marketNorm || normText(r.marketName || "");
+        if (!mn || seenNames[mn]) return;
+        seenNames[mn] = true;
+        var dDisp = formatAgDisplayDate(r.date);
+        var locMkt = localizePlace(r.marketName);
+        var locDist = r.district ? localizePlace(r.district) : "";
+        sameStateMandis.push({
+          name: locMkt + " (" + STATES[stCode][state.lang] + ")",
+          sub: (locDist ? locDist + " • " : "") + "📅 " + (dDisp || "-"),
+          rate: Math.round(r.modal),
+          dateKey: parseAgDateKey(r.date),
+          net: null
+        });
+      });
 
-      if (!liveMandis.length) {
+      sameStateMandis.sort(function (a, b) {
+        if (b.dateKey !== a.dateKey) return b.dateKey > a.dateKey ? 1 : -1;
+        return b.rate - a.rate;
+      });
+      var finalNearby = sameStateMandis.slice(0, 5);
+
+      if (!finalNearby.length) {
         $("nearbyList").innerHTML = '<div class="list-item"><div class="list-sub">' + escHtml(T("noLiveNearby")) + "</div></div>";
         return;
       }
 
-      $("nearbyList").innerHTML = liveMandis.map(function (r) {
+      $("nearbyList").innerHTML = finalNearby.map(function (r) {
+        var isPrev = Boolean(r.dateKey && r.dateKey < getIstDateStr());
+        var tagHtml = r.net !== null
+          ? ('<div class="' + (r.net >= 0 ? "net-pos" : "net-neg") + '">' + escHtml(T("netAdv")) + ": " + (r.net >= 0 ? "+" : "") + formatINR(r.net) + "</div>")
+          : ('<div class="list-sub">' + (isPrev ? ("🟡 " + escHtml(T("prevTag"))) : ("🟢 " + escHtml(T("live")))) + "</div>");
         return '<div class="list-item"><div class="list-main"><div class="list-title">📍 ' + escHtml(r.name) +
           '</div><div class="list-sub">' + escHtml(r.sub) + '</div></div>' +
           '<div class="list-right"><div style="font-weight:900;font-size:0.88rem;direction:ltr;">' + formatINR(r.rate) +
-          '</div>' + (r.net !== null ? ('<div class="' + (r.net >= 0 ? "net-pos" : "net-neg") + '">' + escHtml(T("netAdv")) + ": " + (r.net >= 0 ? "+" : "") + formatINR(r.net) + "</div>") : '<div class="list-sub">🟢 ' + escHtml(T("live")) + "</div>") + "</div></div>";
+          '</div>' + tagHtml + "</div></div>";
       }).join("");
     }
 
     function renderApmcTable() {
       var stCode = MANDIS[state.mandi].st;
-      var stRows = state.liveRowsByState[stCode];
-      var rows = (Array.isArray(stRows) && stRows.length) ? stRows : ((Array.isArray(state.liveCropRows[state.crop]) && state.liveCropRows[state.crop].length) ? state.liveCropRows[state.crop].map(function (p) {
-        return { market: p.marketName, commodity: p.commodity, modal: p.modal, date: p.date };
-      }) : []);
+      var curStEn = (AG_STATE_MAP[stCode] || STATES[stCode].en).toLowerCase();
+      var pool = Array.isArray(state.liveStatePool[stCode]) ? state.liveStatePool[stCode] : [];
+      var rows = [];
+
+      if (pool.length) {
+        var cropMatch = pool.filter(function (p) { return p.cropId === state.crop && safeNum(p.modal, 0) > 0; });
+        var srcList = cropMatch.length ? cropMatch : pool;
+        rows = srcList.slice(0, 12).map(function (p) {
+          return { market: p.marketName || p.market, commodity: p.commodity, modal: p.modal, date: formatAgDisplayDate(p.date) };
+        });
+      } else if (Array.isArray(state.liveRowsByState[stCode]) && state.liveRowsByState[stCode].length) {
+        rows = state.liveRowsByState[stCode].slice(0, 12).map(function (r) {
+          return { market: r.market, commodity: r.commodity, modal: r.modal, date: formatAgDisplayDate(r.date) };
+        });
+      } else if (Array.isArray(state.liveCropRows[state.crop])) {
+        /* STRICTLY SAME STATE ONLY */
+        rows = state.liveCropRows[state.crop].filter(function (p) {
+          return safeNum(p.modal, 0) > 0 && String(p.stateName || "").toLowerCase() === curStEn;
+        }).slice(0, 12).map(function (p) {
+          return { market: p.marketName, commodity: p.commodity, modal: p.modal, date: formatAgDisplayDate(p.date) };
+        });
+      }
+
       if (!rows.length) {
         $("apmcTbody").innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--subtle);padding:12px;">' + escHtml(T("noLiveRows")) + "</td></tr>";
         return;
@@ -3269,9 +3820,9 @@
       $("alertCond").innerHTML = '<option value="above"' + (cond === "above" ? " selected" : "") + ">" + escHtml(T("above")) + '</option><option value="below"' + (cond === "below" ? " selected" : "") + ">" + escHtml(T("below")) + "</option>";
 
       $("alertList").innerHTML = state.alerts.map(function (a) {
-        var cur = getRate(a.crop, a.mandi);
+        var aRes = resolveLiveRec(a.mandi, a.crop); var cur = aRes ? Math.round(aRes.rec.modal) : null;
         var hit = cur !== null && (a.cond === "below" ? (cur <= a.target) : (cur >= a.target));
-        return '<div class="list-item"><div class="list-main"><div class="list-title">' + CROPS[a.crop].ic + " " + escHtml(CROPS[a.crop].n[state.lang]) + " • " + escHtml(MANDIS[a.mandi].n[state.lang]) +
+        return '<div class="list-item"><div class="list-main"><div class="list-title">' + cropIconHtml(a.crop) + " " + escHtml(CROPS[a.crop].n[state.lang]) + " • " + escHtml(MANDIS[a.mandi].n[state.lang]) +
           '</div><div class="list-sub">' + (a.cond === "below" ? "≤ " : "≥ ") + formatINR(a.target) + " (" + (cur !== null ? formatINR(cur) : "--") + ')</div></div><div class="list-right"><span class="pill-tag ' + (hit ? "tag-hit" : "tag-wait") + '">' + escHtml(hit ? T("hit") : T("wait")) +
           '</span> <button type="button" class="btn-danger" data-del="' + a.id + '">✕</button></div></div>';
       }).join("");
@@ -3283,12 +3834,43 @@
         });
       });
 
-      var top3 = ["cotton","onion","chilli"];
-      $("nextSeasonList").innerHTML = top3.map(function (ck) {
-        var r = getRate(ck, state.mandi);
-        return '<div class="list-item"><div class="list-main"><div class="list-title">' + CROPS[ck].ic + " " + escHtml(CROPS[ck].n[state.lang]) +
-          '</div><div class="list-sub">📈 +' + CROPS[ck].d + "% • " + (r !== null ? (formatINR(r) + " / " + escHtml(T("qtl"))) : escHtml(T("liveOff"))) + "</div></div></div>";
-      }).join("");
+      var curStCode = MANDIS[state.mandi].st;
+      var liveRanked = [];
+      Object.keys(CROPS).forEach(function (ck) {
+        var resCk = resolveLiveRec(state.mandi, ck);
+        if (!resCk || !resCk.rec || safeNum(resCk.rec.modal, 0) <= 0) return;
+        var lvRec = resCk.rec;
+        var mktLabel = resCk.matchType === "exact"
+          ? MANDIS[state.mandi].n[state.lang]
+          : (localizePlace(lvRec.marketName || "") + " (" + STATES[curStCode][state.lang] + ")");
+        var dDisp = formatAgDisplayDate(lvRec.date);
+        var met = computeRealMarketMetrics(state.mandi, ck, lvRec);
+        var refBase = safeNum(CROPS[ck].base, lvRec.modal);
+        var vsRef = refBase > 0 ? (((lvRec.modal - refBase) / refBase) * 100) : 0;
+        var score = (met && met.pct !== null) ? met.pct : vsRef;
+        liveRanked.push({
+          ck: ck,
+          modal: Math.round(lvRec.modal),
+          mkt: mktLabel + (dDisp ? " • 📅 " + dDisp : ""),
+          score: score,
+          hasHistPct: Boolean(met && met.pct !== null),
+          pctText: (met && met.pct !== null)
+            ? ((met.pct >= 0 ? "+" : "") + met.pct.toFixed(1) + "%")
+            : ((vsRef >= 0 ? "+" : "") + vsRef.toFixed(1) + "% " + T("nxVsRef"))
+        });
+      });
+      liveRanked.sort(function (a, b) { return b.score - a.score; });
+      if (liveRanked.length) {
+        $("nextSeasonList").innerHTML = liveRanked.slice(0, 5).map(function (item) {
+          var cls = item.score >= 0 ? "net-pos" : "net-neg";
+          return '<div class="list-item"><div class="list-main"><div class="list-title">' + cropIconHtml(item.ck) + " " + escHtml(CROPS[item.ck].n[state.lang]) +
+            '</div><div class="list-sub">📍 ' + escHtml(item.mkt) + ' • <span class="' + cls + '">' + (item.score >= 0 ? "📈 " : "📉 ") + escHtml(item.pctText) +
+            '</span></div></div><div class="list-right"><div style="font-weight:900;font-size:0.86rem;direction:ltr;">' + formatINR(item.modal) +
+            '</div><div class="list-sub">/ ' + escHtml(T("qtl")) + "</div></div></div>";
+        }).join("");
+      } else {
+        $("nextSeasonList").innerHTML = '<div class="list-item"><div class="list-sub">' + escHtml(T("nxNoLive")) + "</div></div>";
+      }
     }
 
     /* ================= VOICE ASSISTANT & WHATSAPP SHARE CANVAS ================= */
@@ -3304,9 +3886,11 @@
             q.indexOf(CROPS[ck].n.hinglish.toLowerCase()) >= 0 ||
             q.indexOf(ck) >= 0) state.crop = ck;
       });
-      var p = getRate(state.crop, state.mandi);
+      var vr = resolveLiveRec(state.mandi, state.crop);
+      var p = vr ? Math.round(vr.rec.modal) : null;
+      var vMkt = (vr && vr.matchType !== "exact" && vr.rec.marketName) ? localizePlace(vr.rec.marketName) : MANDIS[state.mandi].n[state.lang];
       var ans = p !== null
-        ? (MANDIS[state.mandi].n[state.lang] + " — " + CROPS[state.crop].n[state.lang] + ": " + formatINR(p) + " / " + T("qtl"))
+        ? (vMkt + " — " + CROPS[state.crop].n[state.lang] + ": " + formatINR(p) + " / " + T("qtl"))
         : (MANDIS[state.mandi].n[state.lang] + " — " + CROPS[state.crop].n[state.lang] + ": " + T("noArrTitle"));
       $("voiceReplyBox").style.display = "block";
       $("voiceReplyBox").textContent = "🔊 " + ans;
@@ -3315,15 +3899,19 @@
 
     function drawShareCard() {
       var c = $("shareCanvas"), ctx = c.getContext("2d");
-      var p = getRate(state.crop, state.mandi);
-      var lv = getLiveRec(state.mandi, state.crop);
+      var sr = resolveLiveRec(state.mandi, state.crop);
+      var lv = sr ? sr.rec : null;
+      var p = lv ? Math.round(lv.modal) : null;
       if (p === null || !lv) return false;
+      var locLine = (sr.matchType !== "exact" && lv.marketName)
+        ? (localizePlace(lv.marketName) + (lv.stateName ? ", " + localizeState(lv.stateName) : ""))
+        : (MANDIS[state.mandi].n[state.lang] + ", " + STATES[MANDIS[state.mandi].st][state.lang]);
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 720, 440);
       ctx.fillStyle = "#14532d"; ctx.fillRect(0, 0, 720, 110);
       ctx.fillStyle = "#ffffff"; ctx.font = "bold 32px system-ui, sans-serif";
       ctx.fillText("🌾 " + T("app"), 30, 56);
       ctx.font = "600 20px system-ui, sans-serif";
-      ctx.fillText("📍 " + MANDIS[state.mandi].n[state.lang] + ", " + STATES[MANDIS[state.mandi].st][state.lang], 30, 90);
+      ctx.fillText("📍 " + locLine, 30, 90);
       ctx.fillStyle = "#0f172a"; ctx.font = "bold 28px system-ui, sans-serif";
       ctx.fillText(CROPS[state.crop].ic + " " + CROPS[state.crop].n[state.lang], 30, 168);
       ctx.fillStyle = "#15803d"; ctx.font = "900 56px system-ui, sans-serif";
@@ -3339,9 +3927,11 @@
     }
 
     function getShareText() {
-      var p = getRate(state.crop, state.mandi);
+      var sr = resolveLiveRec(state.mandi, state.crop);
+      var p = sr ? Math.round(sr.rec.modal) : null;
       if (p === null) return "🌾 " + T("app") + "\n📍 " + MANDIS[state.mandi].n[state.lang] + "\n" + T("noArrTitle");
-      return "🌾 " + T("app") + "\n📍 " + MANDIS[state.mandi].n[state.lang] + "\n" + CROPS[state.crop].ic + " " + CROPS[state.crop].n[state.lang] + ": " + formatINR(p) + " / " + T("qtl") + "\n" + $("verdictHead").textContent;
+      var loc = (sr.matchType !== "exact" && sr.rec.marketName) ? localizePlace(sr.rec.marketName) : MANDIS[state.mandi].n[state.lang];
+      return "🌾 " + T("app") + "\n📍 " + loc + "\n" + CROPS[state.crop].ic + " " + CROPS[state.crop].n[state.lang] + ": " + formatINR(p) + " / " + T("qtl") + "\n" + $("verdictHead").textContent;
     }
 
     function copyTextSafe(txt) {
@@ -3419,7 +4009,7 @@
       $("btnHeroListen").addEventListener("click", speakSummary);
 
       document.querySelectorAll(".slot-btn").forEach(function (b) {
-        b.addEventListener("click", function () { state.slot = b.getAttribute("data-slot"); persist(); renderMandiTab(); });
+        b.addEventListener("click", function () { showToast(T("slotNote")); syncLiveData(true); });
       });
       $("btnStripRefresh").addEventListener("click", function () { syncLiveData(true); });
       $("btnTableRefresh").addEventListener("click", function () { syncLiveData(true); });
