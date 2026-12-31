@@ -217,6 +217,8 @@
     .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .price-big { font-size: 1.95rem; font-weight: 900; color: var(--g900); letter-spacing: -0.02em; direction: ltr; display: inline-block; }
     .price-unit { font-size: 0.78rem; font-weight: 700; color: var(--subtle); }
+    .price-mann { font-size: 1.08rem; font-weight: 800; color: var(--g700); margin-top: 2px; direction: ltr; }
+    .price-mann-unit { font-size: 0.75rem; font-weight: 700; color: var(--subtle); }
     .chg-badge {
       display: inline-flex; align-items: center; gap: 3px; border-radius: 999px;
       padding: 4px 9px; font-size: 0.76rem; font-weight: 800; direction: ltr;
@@ -595,6 +597,7 @@
               <div style="font-size:0.84rem;font-weight:800;color:var(--muted);" id="heroCropMandi"></div>
               <div class="price-big" id="heroPrice"></div>
               <span class="price-unit" id="heroUnit"></span>
+              <div class="price-mann" id="heroMann" style="display:none;"></div>
             </div>
             <div class="chg-badge" id="heroChange"></div>
           </div>
@@ -1150,6 +1153,7 @@
       s2: mapL(["☀️ બપોરે ૧","☀️ दोपहर 1","☀️ 1 PM","☀️ 1 PM","☀️ दुपारी १","☀️ ਦੁਪਹਿਰ 1","☀️ দুপুর ১","☀️ மதியம் 1","☀️ మధ్యాహ్నం 1","☀️ ಮಧ್ಯಾహ్ನ 1","☀️ ഉച്ചയ്ക്ക് 1","☀️ ମଧ୍ୟାହ୍ନ ୧","☀️ দুপৰীয়া ১","☀️ دوپہر 1"]),
       s3: mapL(["🌆 સાંજે ૭","🌆 शाम 7","🌆 7 PM","🌆 7 PM","🌆 संध्या ७","🌆 ਸ਼ਾਮ 7","🌆 সন্ধ্যা ৭","🌆 மாலை 7","🌆 సాయంత్రం 7","🌆 ಸಂಜೆ 7","🌆 വൈകിട്ട് 7","🌆 ସନ୍ଧ୍ୟା ୭","🌆 সন্ধিয়া ৭","🌆 شام 7"]),
       qtl: mapL(["ક્વિન્ટલ","क्विंटल","Quintal","Quintal","क्विंटल","ਕੁਇੰਟਲ","কুইন্টাল","குவிண்டால்","క్వింటాల్","ಕ್ವಿಂಟಾಲ್","ക്വിന്റൽ","କ୍ୱିଣ୍ଟାଲ","কুইণ্টেল","کوئنٹل"]),
+      mann: mapL(["૧ મણ (20 kg)","1 मन (20 kg)","1 Mann (20 kg)","1 Mann (20 kg)","१ मण (20 kg)","1 ਮਣ (20 kg)","১ মণ (20 kg)","20 கிலோ (மண்)","20 కిలోలు (మణ్)","20 ಕೆಜಿ (ಮಣ)","20 കിലോ (മൺ)","୨୦ କେଜି (ମଣ)","২০ কেজি (মণ)","1 من (20 کلو)"]),
       minP: mapL(["લઘુત્તમ ભાવ","न्यूनतम भाव","Min Price","Min Price","किमान भाव","ਘੱਟੋ-ਘੱਟ","সর্বনিম্ন দাম","குறைந்தபட்சம்","కనిష్ట ధర","ಕನಿಷ್ಠ ದರ","കുറഞ്ഞ വില","ସର୍ବନିମ୍ନ","সৰ্বনিম্ন","کم از کم"]),
       maxP: mapL(["મહત્તમ ભાવ","अधिकतम भाव","Max Price","Max Price","कमाल भाव","ਵੱਧ ਤੋਂ ਵੱਧ","সর্বোচ্চ দাম","அதிகபட்சம்","గరిష్ట ధర","ಗರಿಷ್ಠ ದರ","ഉയർന്ന വില","ସର୍ବାଧିକ","সৰ্বাধিক","زیادہ سے زیادہ"]),
       vSell: mapL(["✅ અત્યારે વેચો (સારો ભાવ)","✅ अभी बेचें (अच्छा भाव)","✅ Abhi Bechein (Achha Bhav)","✅ SELL NOW (Strong Rate)","✅ आता विका (चांगला भाव)","✅ ਹੁਣੇ ਵੇਚੋ (ਵਧੀਆ ਭਾਅ)","✅ এখনই বিক্রি করুন","✅ இப்போது விற்கவும்","✅ ఇప్పుడే అమ్మండి","✅ ಈಗಲೇ ಮಾರಿ","✅ ഇപ്പോൾ വിൽക്കാം","✅ ଏବେ ବିକନ୍ତୁ","✅ এতিয়াই বিক্ৰী কৰক","✅ ابھی بیچیں (اچھا ریٹ)"]),
@@ -3462,6 +3466,14 @@
       $("heroCropMandi").innerHTML = cropIconHtml(state.crop) + " " + escHtml(CROPS[state.crop].n[state.lang] + " • " + displayMandiLabel);
       $("heroPrice").textContent = hasLive ? formatINR(price) : "--";
       $("heroUnit").textContent = hasLive ? (" / " + T("qtl")) : "";
+      if (hasLive) {
+        var mannPrice = Math.round(price / 5);
+        $("heroMann").style.display = "block";
+        $("heroMann").innerHTML = formatINR(mannPrice) + ' <span class="price-mann-unit">/ ' + escHtml(T("mann")) + "</span>";
+      } else {
+        $("heroMann").style.display = "none";
+        $("heroMann").textContent = "";
+      }
       var cb = $("heroChange");
       if (hasLive && metrics) {
         cb.style.display = "inline-flex";
