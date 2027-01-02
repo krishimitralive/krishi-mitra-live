@@ -512,6 +512,54 @@
     }
     .tag-hit { background: var(--g100); color: var(--g900); }
     .tag-wait { background: #f1f5f9; color: var(--muted); }
+
+    /* Legal Footer & Consent / Terms Modals */
+    .legal-footer {
+      margin-top: 6px; padding: 10px 8px 4px; text-align: center;
+      border-top: 1px dashed var(--border);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .legal-link-btn {
+      border: 1px solid var(--border); background: #ffffff; color: var(--muted);
+      border-radius: 999px; padding: 5px 11px; font-size: 0.72rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .legal-link-btn:active { background: var(--g50); color: var(--g900); border-color: #86efac; }
+    .legal-note-mini { font-size: 0.67rem; color: var(--subtle); font-weight: 600; line-height: 1.4; max-width: 420px; }
+    .consent-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78); z-index: 120;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .consent-backdrop.open { display: flex; }
+    .consent-card {
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+      background: #ffffff; border-radius: 20px; padding: 18px 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .consent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .c-lang-select {
+      border: 1.5px solid #86efac; background: var(--g50); color: var(--g900);
+      border-radius: 10px; padding: 5px 8px; font-size: 0.74rem; font-weight: 800;
+      outline: none; cursor: pointer; max-width: 145px; flex-shrink: 0;
+    }
+    .c-lang-select:focus { border-color: var(--g700); }
+    .legal-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 0.76rem; color: var(--text); line-height: 1.55;
+      display: flex; flex-direction: column; gap: 8px; text-align: start;
+    }
+    .legal-box h4 { font-size: 0.8rem; font-weight: 900; color: var(--g900); margin-bottom: 2px; }
+    .legal-box ul { padding-inline-start: 18px; display: flex; flex-direction: column; gap: 5px; }
+    .consent-card, .modal-sheet { text-align: start; }
+    .legal-tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .legal-tab-btn {
+      border: 1.5px solid var(--border); background: #f8fafc; color: var(--muted);
+      border-radius: 10px; padding: 7px 6px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .legal-tab-btn.active { background: var(--g100); color: var(--g900); border-color: var(--g600); }
+
   </style>
 </head>
 <body>
@@ -884,6 +932,15 @@
           <div class="list-stack" id="nextSeasonList"></div>
         </div>
       </section>
+
+      <!-- LEGAL & PRIVACY FOOTER -->
+      <footer class="legal-footer">
+        <div class="legal-links">
+          <button type="button" class="legal-link-btn" id="btnOpenTerms">⚖️ <span id="lblFootTerms"></span></button>
+          <button type="button" class="legal-link-btn" id="btnOpenPrivacy">🔒 <span id="lblFootPrivacy"></span></button>
+        </div>
+        <div class="legal-note-mini" id="lblFootNote"></div>
+      </footer>
     </main>
 
     <!-- BOTTOM 6-TAB NAVIGATION -->
@@ -1000,6 +1057,41 @@
         <button type="button" class="btn-secondary" id="btnSharePng">⬇️ <span id="btnSharePngLbl"></span></button>
         <button type="button" class="btn-secondary" id="btnShareCopy">📋 <span id="btnShareCopyLbl"></span></button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL 4: FIRST-TIME LEGAL DISCLAIMER CONSENT (CLICKWRAP) -->
+  <div class="consent-backdrop" id="consentModal" role="dialog" aria-modal="true">
+    <div class="consent-card">
+      <div class="consent-head">
+        <div class="modal-title" id="consentTitle"></div>
+        <select class="c-lang-select" id="consentLangSelect" aria-label="Language"></select>
+      </div>
+      <div class="legal-box" id="consentBody"></div>
+      <label class="check-item" style="background:var(--g50);border-color:#86efac;">
+        <input type="checkbox" id="chkConsentAgree" />
+        <span id="lblConsentCheck"></span>
+      </label>
+      <button type="button" class="btn-primary" id="btnConsentAccept" disabled>✅ <span id="btnConsentAcceptLbl"></span></button>
+    </div>
+  </div>
+
+  <!-- MODAL 5: TERMS OF USE, DISCLAIMER & PRIVACY POLICY -->
+  <div class="modal-backdrop" id="legalModal">
+    <div class="modal-sheet">
+      <div class="modal-head" style="flex-wrap:wrap;">
+        <div class="modal-title" id="legalModalTitle"></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <select class="c-lang-select" id="legalLangSelect" aria-label="Language" style="max-width:120px;"></select>
+          <button type="button" class="modal-close" data-close="legalModal">✕</button>
+        </div>
+      </div>
+      <div class="legal-tab-row">
+        <button type="button" class="legal-tab-btn active" id="btnLegalTabTerms"></button>
+        <button type="button" class="legal-tab-btn" id="btnLegalTabPrivacy"></button>
+      </div>
+      <div class="legal-box" id="legalModalBody"></div>
     </div>
   </div>
 
@@ -3401,6 +3493,7 @@
       updateDocAiModeBadge();
       updateGeminiSavedHint();
       updateSyncUI();
+      renderLegalUI();
     }
 
     function renderMandiTab() {
@@ -4550,12 +4643,259 @@
         } catch (e) {}
       });
       $("btnShareCopy").addEventListener("click", function () { copyTextSafe(getShareText()); });
+      $("btnOpenTerms").addEventListener("click", function () { openLegalModal("terms"); });
+      $("btnOpenPrivacy").addEventListener("click", function () { openLegalModal("privacy"); });
+      $("btnLegalTabTerms").addEventListener("click", function () { openLegalModal("terms"); });
+      $("btnLegalTabPrivacy").addEventListener("click", function () { openLegalModal("privacy"); });
+      $("chkConsentAgree").addEventListener("change", function (e) {
+        $("btnConsentAccept").disabled = !e.target.checked;
+      });
+      $("btnConsentAccept").addEventListener("click", function () {
+        if (!$("chkConsentAgree").checked) return;
+        safeStorage.set("ks_legal_accepted_v1", "v1|" + new Date().toISOString());
+        $("consentModal").classList.remove("open");
+      });
+      ["consentLangSelect", "legalLangSelect"].forEach(function (sid) {
+        var el = $(sid);
+        if (!el) return;
+        el.addEventListener("change", function (e) {
+          var nextL = e.target.value;
+          if (LMETA[nextL]) {
+            state.lang = nextL;
+            persist(); renderAll();
+          }
+        });
+      });
+    }
+
+
+    /* ================= LEGAL DISCLAIMER, CLICKWRAP CONSENT & PRIVACY POLICY ================= */
+    var LEGAL_COPY = {
+      "gu": {
+            "footTerms": "નિયમો અને ડિસ્ક્લેમર",
+            "footPrivacy": "પ્રાઇવસી પોલિસી",
+            "footNote": "આ એપ માત્ર પ્રાથમિક માહિતી માટે છે. ખેતી કે વેચાણના નિર્ણય પહેલા APMC / કૃષિ નિષ્ણાતની ખાતરી કરો.",
+            "cTitle": "⚖️ મહત્વપૂર્ણ સૂચના (Disclaimer)",
+            "cCheck": "મેં ઉપરની તમામ શરતો વાંચી છે અને હું સંમત છું (I Agree).",
+            "cBtn": "હું સંમત છું — આગળ વધો",
+            "tTab": "⚖️ નિયમો અને ડિસ્ક્લેમર",
+            "pTab": "🔒 પ્રાઇવસી પોલિસી",
+            "termsHtml": "<div><h4>૧. માત્ર માહિતી માટે (Informational Purpose Only)</h4><p>કૃષિ મિત્ર લાઇવ (Krishi Mitra Live) એ માત્ર ખેડૂતોની સુવિધા અને પ્રાથમિક માર્ગદર્શન માટે બનાવેલી એપ છે. અહીં આપેલી કોઈપણ માહિતીની ૧૦૦% ચોકસાઈની ગેરંટી નથી.</p></div><div><h4>૨. પાક ડૉક્ટર અને ખાતર સલાહ</h4><ul><li>ફોટો સ્કેનર (AI/ઓફલાઇન) અને ખાતર કેલ્ક્યુલેટર માત્ર પ્રાથમિક અંદાજ આપે છે.</li><li>ખેતરમાં કોઈપણ જંતુનાશક દવા, ફૂગનાશક કે ખાતર છાંટતા પહેલા નજીકના <strong>કૃષિ વિજ્ઞાન કેન્દ્ર (KVK)</strong> અથવા માન્ય કૃષિ નિષ્ણાતની સલાહ લેવી ફરજિયાત છે.</li></ul></div><div><h4>૩. મંડી ભાવ, હવામાન અને સરકારી યોજનાઓ</h4><ul><li>મંડી ભાવ સરકારી ઓપન ડેટા (data.gov.in / AGMARKNET) પરથી લેવામાં આવે છે. માલ વેચતા કે ખરીદતા પહેલા તમારા નજીકના APMC માર્કેટ યાર્ડમાં અસલી ભાવની ખાતરી કરી લેવી.</li><li>હવામાન આગાહી થર્ડ-પાર્ટી API (Open-Meteo) આધારિત છે અને યોજનાઓની માહિતી માત્ર સંદર્ભ માટે છે; અરજી પહેલા સત્તાવાર સરકારી પોર્ટલ તપાસો.</li></ul></div><div><h4>૪. જવાબદારીની મર્યાદા (No Liability)</h4><p>આ એપના ડેટામાં કોઈ ભૂલ, વિલંબ અથવા તેના ઉપયોગથી પાક, જમીન કે આર્થિક નુકસાન થાય તો તેના માટે એપ કે તેના ડેવલપર કોઈપણ રીતે કાયદેસર જવાબદાર રહેશે નહીં.</p></div>",
+            "privacyHtml": "<div><h4>૧. વ્યક્તિગત ડેટાની સુરક્ષા</h4><p>કૃષિ મિત્ર લાઇવ તમારો કોઈપણ વ્યક્તિગત ડેટા (નામ, ફોન નંબર, ફોટા) અમારા સર્વર પર સેવ કરતું નથી. તમારી પસંદગીઓ, એલર્ટ અને સેટિંગ્સ ફક્ત તમારા ફોનના બ્રાઉઝર (Local Storage) માં જ રહે છે.</p></div><div><h4>૨. લોકેશન (GPS) અને કેમેરા</h4><p>નજીકની મંડી શોધવા માટે GPS અને પાંદડાના ફોટા તપાસવા માટે કેમેરાની પરવાનગી સંપૂર્ણપણે વૈકલ્પિક છે.</p></div><div><h4>૩. થર્ડ-પાર્ટી સેવાઓ અને જાહેરાતો</h4><p>લાઇવ ભાવ માટે data.gov.in, હવામાન માટે Open-Meteo અને AI તપાસ માટે Google Gemini API નો ઉપયોગ થાય છે. ભવિષ્યમાં એપમાં Google AdSense અથવા સ્થાનિક જાહેરાતો દેખાઈ શકે છે.</p></div>"
+      },
+      "hi": {
+            "footTerms": "नियम और अस्वीकरण (Disclaimer)",
+            "footPrivacy": "प्राइवेसी पॉलिसी",
+            "footNote": "यह ऐप केवल प्राथमिक जानकारी के लिए है। खेती या बिक्री के फैसले से पहले APMC / कृषि विशेषज्ञ से पुष्टि करें।",
+            "cTitle": "⚖️ महत्वपूर्ण सूचना (Disclaimer)",
+            "cCheck": "मैंने ऊपर दी गई सभी शर्तें पढ़ ली हैं और मैं सहमत हूँ (I Agree)।",
+            "cBtn": "मैं सहमत हूँ — आगे बढ़ें",
+            "tTab": "⚖️ नियम व अस्वीकरण",
+            "pTab": "🔒 प्राइवेसी पॉलिसी",
+            "termsHtml": "<div><h4>1. केवल जानकारी के लिए (Informational Purpose Only)</h4><p>कृषि मित्र लाइव (Krishi Mitra Live) केवल किसानों की सुविधा और प्राथमिक मार्गदर्शन के लिए बनाया गया ऐप है। यहाँ दी गई किसी भी जानकारी की 100% सटीकता की गारंटी नहीं है।</p></div><div><h4>2. फसल डॉक्टर और खाद सलाह</h4><ul><li>फोटो स्कैनर (AI/ऑफलाइन) और खाद कैलकुलेटर केवल प्राथमिक अनुमान देते हैं।</li><li>खेत में कोई भी कीटनाशक, फफूंदनाशक या खाद डालने से पहले नजदीकी <strong>कृषि विज्ञान केंद्र (KVK)</strong> या मान्यता प्राप्त कृषि विशेषज्ञ की सलाह जरूर लें।</li></ul></div><div><h4>3. मंडी भाव, मौसम और सरकारी योजनाएं</h4><ul><li>मंडी भाव सरकारी ओपन डेटा (data.gov.in / AGMARKNET) से लिए गए हैं। फसल बेचने या खरीदने से पहले अपने नजदीकी APMC मंडी में असली भाव की पुष्टि कर लें।</li><li>मौसम पूर्वानुमान थर्ड-पार्टी API (Open-Meteo) पर आधारित है और सरकारी योजनाओं की जानकारी केवल संदर्भ के लिए है; आवेदन से पहले आधिकारिक पोर्टल जांचें।</li></ul></div><div><h4>4. जिम्मेदारी की सीमा (No Liability)</h4><p>इस ऐप के डेटा में किसी भी त्रुटि, देरी या इसके उपयोग से फसल, भूमि या किसी भी आर्थिक नुकसान के लिए ऐप या इसके डेवलपर कानूनी रूप से जिम्मेदार नहीं होंगे।</p></div>",
+            "privacyHtml": "<div><h4>1. व्यक्तिगत डेटा सुरक्षा</h4><p>कृषि मित्र लाइव आपका कोई भी व्यक्तिगत डेटा (नाम, फोन नंबर, फोटो) अपने सर्वर पर सेव नहीं करता। आपकी सेटिंग्स और अलर्ट केवल आपके फोन के ब्राउज़र (Local Storage) में रहते हैं।</p></div><div><h4>2. लोकेशन (GPS) और कैमरा</h4><p>नजदीकी मंडी खोजने के लिए GPS और पत्ते की जांच के लिए कैमरा अनुमति पूरी तरह वैकल्पिक है।</p></div><div><h4>3. थर्ड-पार्टी सेवाएं और विज्ञापन</h4><p>लाइव भाव के लिए data.gov.in, मौसम के लिए Open-Meteo और AI जांच के लिए Google Gemini API का उपयोग होता है। भविष्य में ऐप में Google AdSense या स्थानीय विज्ञापन दिख सकते हैं।</p></div>"
+      },
+      "hinglish": {
+            "footTerms": "Rules aur Disclaimer",
+            "footPrivacy": "Privacy Policy",
+            "footNote": "Yeh app sirf prathmik jaankari ke liye hai. Kheti ya bikri ke faisle se pehle APMC / krishi visheshagya se zaroor confirm karein.",
+            "cTitle": "⚖️ Zaroori Soochna (Disclaimer)",
+            "cCheck": "Maine upar di gayi sabhi shartein padh li hain aur main sehmat hoon (I Agree).",
+            "cBtn": "Main Sehmat Hoon — Aage Badhein",
+            "tTab": "⚖️ Rules & Disclaimer",
+            "pTab": "🔒 Privacy Policy",
+            "termsHtml": "<div><h4>1. Sirf Jaankari ke Liye (Informational Purpose Only)</h4><p>Krishi Mitra Live sirf kisanon ki suvidha aur prathmik margdarshan ke liye banaya gaya app hai. Yahan di gayi kisi bhi jaankari ki 100% satikta ki guarantee nahi hai.</p></div><div><h4>2. Fasal Doctor aur Khad Salah</h4><ul><li>Photo scanner (AI/offline) aur khad calculator sirf prathmik anuman dete hain.</li><li>Khet mein koi bhi keetnashak, fafundnashak ya khad daalne se pehle nazdeeki <strong>Krishi Vigyan Kendra (KVK)</strong> ya manyata prapt krishi visheshagya se salah zaroor lein.</li></ul></div><div><h4>3. Mandi Bhav, Mausam aur Sarkari Yojanayein</h4><ul><li>Mandi bhav sarkari open data (data.gov.in / AGMARKNET) se liye gaye hain. Maal bechne ya kharidne se pehle apne nazdeeki APMC mandi mein asli bhav confirm kar lein.</li><li>Mausam anuman third-party API (Open-Meteo) par aadharit hai aur yojana ki jaankari sirf reference ke liye hai; apply karne se pehle official portal check karein.</li></ul></div><div><h4>4. Zimmedari ki Seema (No Liability)</h4><p>Is app ke data mein kisi galti, deri ya iske upyog se fasal, zameen ya aarthik nuksan ke liye app ya uske developer kanooni roop se zimmedar nahi honge.</p></div>",
+            "privacyHtml": "<div><h4>1. Personal Data ki Suraksha</h4><p>Krishi Mitra Live aapka koi bhi personal data (naam, phone number, photo) apne server par save nahi karta. Aapki settings aur alerts sirf aapke phone ke browser (Local Storage) mein rehte hain.</p></div><div><h4>2. Location (GPS) aur Camera</h4><p>Nazdeeki mandi khojne ke liye GPS aur patte ki jaanch ke liye camera permission poori tarah optional hai.</p></div><div><h4>3. Third-Party Services aur Ads</h4><p>Live bhav ke liye data.gov.in, mausam ke liye Open-Meteo aur AI jaanch ke liye Google Gemini API ka upyog hota hai. App mein Google AdSense ya local ads dikh sakte hain.</p></div>"
+      },
+      "en": {
+            "footTerms": "Terms & Disclaimer",
+            "footPrivacy": "Privacy Policy",
+            "footNote": "For informational purposes only. Verify prices at your local APMC & consult a KVK/agri-expert before spraying or applying fertilizers.",
+            "cTitle": "⚖️ Important Legal Disclaimer",
+            "cCheck": "I have read and agree to the Terms of Use & Disclaimer (I Agree).",
+            "cBtn": "I Agree — Continue",
+            "tTab": "⚖️ Terms & Disclaimer",
+            "pTab": "🔒 Privacy Policy",
+            "termsHtml": "<div><h4>1. Informational Purpose Only (No Warranty)</h4><p>Krishi Mitra Live is provided strictly for general agricultural information and educational guidance. All data is provided \"as-is\" without any warranty of 100% accuracy or completeness.</p></div><div><h4>2. Crop Doctor & Fertilizer Guidance</h4><ul><li>The AI/Offline Leaf Scanner and NPK Calculator provide preliminary estimates only.</li><li>Always consult your nearest <strong>Krishi Vigyan Kendra (KVK)</strong> or certified agronomist before applying any pesticide, fungicide, or fertilizer to your crop.</li></ul></div><div><h4>3. Mandi Prices, Weather & Govt Schemes</h4><ul><li>Mandi rates are fetched from public government open data (data.gov.in / AGMARKNET). Always confirm actual auction rates at your local APMC yard before selling.</li><li>Weather forecasts rely on third-party Open-Meteo APIs, and scheme details are for reference only; verify eligibility on official government portals.</li></ul></div><div><h4>4. Limitation of Liability</h4><p>Under no circumstances shall Krishi Mitra Live or its developer be held legally or financially liable for any crop loss, financial loss, or damages arising from reliance on data shown in this app.</p></div>",
+            "privacyHtml": "<div><h4>1. Local-First Data Privacy</h4><p>Krishi Mitra Live does not collect or store your personal identity, phone number, or leaf photos on our servers. Preferences, alerts, and optional API keys remain strictly on your device (Local Storage).</p></div><div><h4>2. Optional Permissions</h4><p>GPS location (for nearest mandi) and Camera/Gallery access (for leaf scanning) are completely optional and used only when triggered by you.</p></div><div><h4>3. Third-Party Services & Ads</h4><p>Live rates use data.gov.in, weather uses Open-Meteo, and optional AI diagnosis uses Google Gemini API. Third-party ads (such as Google AdSense or local agri-sponsors) may appear in the app.</p></div>"
+      },
+      "mr": {
+            "footTerms": "नियम आणि अस्वीकरण (Disclaimer)",
+            "footPrivacy": "गोपनीयता धोरण",
+            "footNote": "हे अ‍ॅप केवळ प्राथमिक माहितीसाठी आहे. शेती किंवा विक्रीचा निर्णय घेण्यापूर्वी APMC / कृषी तज्ज्ञांशी खात्री करा.",
+            "cTitle": "⚖️ महत्त्वाची सूचना (Disclaimer)",
+            "cCheck": "मी वरील सर्व अटी वाचल्या आहेत आणि मी सहमत आहे (I Agree).",
+            "cBtn": "मी सहमत आहे — पुढे जा",
+            "tTab": "⚖️ नियम आणि अस्वीकरण",
+            "pTab": "🔒 गोपनीयता धोरण",
+            "termsHtml": "<div><h4>१. केवळ माहितीसाठी (Informational Purpose Only)</h4><p>कृषी मित्र लाइव्ह (Krishi Mitra Live) हे केवळ शेतकऱ्यांच्या सोयीसाठी व प्राथमिक मार्गदर्शनासाठी तयार केलेले अ‍ॅप आहे. येथील कोणत्याही माहितीच्या १००% अचूकतेची हमी नाही.</p></div><div><h4>२. पीक डॉक्टर आणि खत सल्ला</h4><ul><li>फोटो स्कॅनर (AI/ऑफलाइन) आणि खत कॅल्क्युलेटर फक्त प्राथमिक अंदाज देतात.</li><li>शेतात कोणतेही कीटकनाशक, बुरशीनाशक किंवा खत वापरण्यापूर्वी जवळच्या <strong>कृषी विज्ञान केंद्र (KVK)</strong> किंवा मान्यताप्राप्त कृषी तज्ज्ञांचा सल्ला अवश्य घ्या.</li></ul></div><div><h4>३. मंडी भाव, हवामान आणि सरकारी योजना</h4><ul><li>मंडी भाव सरकारी ओपन डेटा (data.gov.in / AGMARKNET) वरून घेतले जातात. माल विकण्यापूर्वी किंवा खरेदी करण्यापूर्वी आपल्या जवळच्या APMC बाजारात प्रत्यक्ष भावाची खात्री करा.</li><li>हवामान अंदाज थर्ड-पार्टी API (Open-Meteo) वर आधारित आहे व योजनांची माहिती केवळ संदर्भासाठी आहे; अर्जापूर्वी अधिकृत सरकारी पोर्टल तपासा.</li></ul></div><div><h4>४. जबाबदारीची मर्यादा (No Liability)</h4><p>या अ‍ॅपमधील डेटामधील कोणतीही चूक, विलंब किंवा त्याच्या वापरामुळे पीक, जमीन किंवा आर्थिक नुकसान झाल्यास अ‍ॅप किंवा त्याचे डेव्हलपर कायदेशीररीत्या जबाबदार राहणार नाहीत.</p></div>",
+            "privacyHtml": "<div><h4>१. वैयक्तिक डेटा सुरक्षा</h4><p>कृषी मित्र लाइव्ह तुमचा कोणताही वैयक्तिक डेटा (नाव, फोन नंबर, फोटो) आमच्या सर्व्हरवर जतन करत नाही. तुमच्या सेटिंग्ज आणि अलर्ट फक्त तुमच्या फोनच्या ब्राउझरमध्ये (Local Storage) राहतात.</p></div><div><h4>२. लोकेशन (GPS) आणि कॅमेरा</h4><p>जवळची मंडी शोधण्यासाठी GPS आणि पानांचा फोटो तपासण्यासाठी कॅमेरा परवानगी पूर्णपणे ऐच्छिक आहे.</p></div><div><h4>३. थर्ड-पार्टी सेवा आणि जाहिराती</h4><p>लाइव्ह भावासाठी data.gov.in, हवामानासाठी Open-Meteo आणि AI तपासणीसाठी Google Gemini API चा वापर केला जातो. भविष्यात अ‍ॅपमध्ये Google AdSense किंवा स्थानिक जाहिराती दिसू शकतात.</p></div>"
+      },
+      "pa": {
+            "footTerms": "ਨਿਯਮ ਅਤੇ ਡਿਸਕਲੇਮਰ",
+            "footPrivacy": "ਪ੍ਰਾਈਵੇਸੀ ਨੀਤੀ",
+            "footNote": "ਇਹ ਐਪ ਸਿਰਫ਼ ਮੁੱਢਲੀ ਜਾਣਕਾਰੀ ਲਈ ਹੈ। ਖੇਤੀ ਜਾਂ ਵਿਕਰੀ ਦੇ ਫ਼ੈਸਲੇ ਤੋਂ ਪਹਿਲਾਂ APMC / ਖੇਤੀਬਾੜੀ ਮਾਹਿਰ ਨਾਲ ਪੁਸ਼ਟੀ ਕਰੋ।",
+            "cTitle": "⚖️ ਮਹੱਤਵਪੂਰਨ ਸੂਚਨਾ (Disclaimer)",
+            "cCheck": "ਮੈਂ ਉੱਪਰ ਦਿੱਤੀਆਂ ਸਾਰੀਆਂ ਸ਼ਰਤਾਂ ਪੜ੍ਹ ਲਈਆਂ ਹਨ ਅਤੇ ਮੈਂ ਸਹਿਮਤ ਹਾਂ (I Agree)।",
+            "cBtn": "ਮੈਂ ਸਹਿਮਤ ਹਾਂ — ਅੱਗੇ ਵਧੋ",
+            "tTab": "⚖️ ਨਿਯਮ ਅਤੇ ਡਿਸਕਲੇਮਰ",
+            "pTab": "🔒 ਪ੍ਰਾਈਵੇਸੀ ਨੀਤੀ",
+            "termsHtml": "<div><h4>1. ਸਿਰਫ਼ ਜਾਣਕਾਰੀ ਲਈ (Informational Purpose Only)</h4><p>ਕ੍ਰਿਸ਼ੀ ਮਿੱਤਰ ਲਾਈਵ (Krishi Mitra Live) ਸਿਰਫ਼ ਕਿਸਾਨਾਂ ਦੀ ਸਹੂਲਤ ਅਤੇ ਮੁੱਢਲੇ ਮਾਰਗਦਰਸ਼ਨ ਲਈ ਬਣਾਇਆ ਗਿਆ ਐਪ ਹੈ। ਇੱਥੇ ਦਿੱਤੀ ਕਿਸੇ ਵੀ ਜਾਣਕਾਰੀ ਦੀ 100% ਸਹੀ ਹੋਣ ਦੀ ਗਰੰਟੀ ਨਹੀਂ ਹੈ।</p></div><div><h4>2. ਫ਼ਸਲ ਡਾਕਟਰ ਅਤੇ ਖਾਦ ਸਲਾਹ</h4><ul><li>ਫੋਟੋ ਸਕੈਨਰ (AI/ਆਫਲਾਈਨ) ਅਤੇ ਖਾਦ ਕੈਲਕੁਲੇਟਰ ਸਿਰਫ਼ ਮੁੱਢਲਾ ਅੰਦਾਜ਼ਾ ਦਿੰਦੇ ਹਨ।</li><li>ਖੇਤ ਵਿੱਚ ਕੋਈ ਵੀ ਕੀਟਨਾਸ਼ਕ, ਉੱਲੀਨਾਸ਼ਕ ਜਾਂ ਖਾਦ ਪਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਨੇੜਲੇ <strong>ਕ੍ਰਿਸ਼ੀ ਵਿਗਿਆਨ ਕੇਂਦਰ (KVK)</strong> ਜਾਂ ਮਾਨਤਾ ਪ੍ਰਾਪਤ ਖੇਤੀਬਾੜੀ ਮਾਹਿਰ ਦੀ ਸਲਾਹ ਜ਼ਰੂਰ ਲਓ।</li></ul></div><div><h4>3. ਮੰਡੀ ਭਾਅ, ਮੌਸਮ ਅਤੇ ਸਰਕਾਰੀ ਯੋਜਨਾਵਾਂ</h4><ul><li>ਮੰਡੀ ਭਾਅ ਸਰਕਾਰੀ ਓਪਨ ਡੇਟਾ (data.gov.in / AGMARKNET) ਤੋਂ ਲਏ ਜਾਂਦੇ ਹਨ। ਫ਼ਸਲ ਵੇਚਣ ਜਾਂ ਖ਼ਰੀਦਣ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੀ ਨੇੜਲੀ APMC ਮੰਡੀ ਵਿੱਚ ਅਸਲੀ ਭਾਅ ਦੀ ਪੁਸ਼ਟੀ ਕਰ ਲਓ।</li><li>ਮੌਸਮ ਦੀ ਭਵਿੱਖਬਾਣੀ ਥਰਡ-ਪਾਰਟੀ API (Open-Meteo) 'ਤੇ ਆਧਾਰਿਤ ਹੈ ਅਤੇ ਯੋਜਨਾਵਾਂ ਦੀ ਜਾਣਕਾਰੀ ਸਿਰਫ਼ ਹਵਾਲੇ ਲਈ ਹੈ; ਅਰਜ਼ੀ ਤੋਂ ਪਹਿਲਾਂ ਅਧਿਕਾਰਤ ਪੋਰਟਲ ਵੇਖੋ।</li></ul></div><div><h4>4. ਜ਼ਿੰਮੇਵਾਰੀ ਦੀ ਸੀਮਾ (No Liability)</h4><p>ਇਸ ਐਪ ਦੇ ਡੇਟਾ ਵਿੱਚ ਕਿਸੇ ਗ਼ਲਤੀ, ਦੇਰੀ ਜਾਂ ਇਸ ਦੀ ਵਰਤੋਂ ਨਾਲ ਫ਼ਸਲ, ਜ਼ਮੀਨ ਜਾਂ ਕਿਸੇ ਵੀ ਆਰਥਿਕ ਨੁਕਸਾਨ ਲਈ ਐਪ ਜਾਂ ਇਸ ਦੇ ਡਿਵੈਲਪਰ ਕਾਨੂੰਨੀ ਤੌਰ 'ਤੇ ਜ਼ਿੰਮੇਵਾਰ ਨਹੀਂ ਹੋਣਗੇ।</p></div>",
+            "privacyHtml": "<div><h4>1. ਨਿੱਜੀ ਡੇਟਾ ਦੀ ਸੁਰੱਖਿਆ</h4><p>ਕ੍ਰਿਸ਼ੀ ਮਿੱਤਰ ਲਾਈਵ ਤੁਹਾਡਾ ਕੋਈ ਵੀ ਨਿੱਜੀ ਡੇਟਾ (ਨਾਮ, ਫ਼ੋਨ ਨੰਬਰ, ਫੋਟੋ) ਸਾਡੇ ਸਰਵਰ 'ਤੇ ਸੇਵ ਨਹੀਂ ਕਰਦਾ। ਤੁਹਾਡੀਆਂ ਸੈਟਿੰਗਾਂ ਅਤੇ ਅਲਰਟ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੇ ਬ੍ਰਾਊਜ਼ਰ (Local Storage) ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ।</p></div><div><h4>2. ਲੋਕੇਸ਼ਨ (GPS) ਅਤੇ ਕੈਮਰਾ</h4><p>ਨੇੜਲੀ ਮੰਡੀ ਲੱਭਣ ਲਈ GPS ਅਤੇ ਪੱਤੇ ਦੀ ਜਾਂਚ ਲਈ ਕੈਮਰੇ ਦੀ ਇਜਾਜ਼ਤ ਪੂਰੀ ਤਰ੍ਹਾਂ ਚੋਣਵੀਂ ਹੈ।</p></div><div><h4>3. ਥਰਡ-ਪਾਰਟੀ ਸੇਵਾਵਾਂ ਅਤੇ ਇਸ਼ਤਿਹਾਰ</h4><p>ਲਾਈਵ ਭਾਅ ਲਈ data.gov.in, ਮੌਸਮ ਲਈ Open-Meteo ਅਤੇ AI ਜਾਂਚ ਲਈ Google Gemini API ਦੀ ਵਰਤੋਂ ਹੁੰਦੀ ਹੈ। ਭਵਿੱਖ ਵਿੱਚ ਐਪ ਵਿੱਚ Google AdSense ਜਾਂ ਸਥਾਨਕ ਇਸ਼ਤਿਹਾਰ ਦਿਖਾਈ ਦੇ ਸਕਦੇ ਹਨ।</p></div>"
+      },
+      "bn": {
+            "footTerms": "শর্তাবলী ও ডিসক্লেইমার",
+            "footPrivacy": "গোপনীয়তা নীতি",
+            "footNote": "এই অ্যাপটি শুধুমাত্র প্রাথমিক তথ্যের জন্য। চাষ বা বিক্রির সিদ্ধান্তের আগে APMC / কৃষি বিশেষজ্ঞের সাথে যাচাই করুন।",
+            "cTitle": "⚖️ গুরুত্বপূর্ণ বিজ্ঞপ্তি (Disclaimer)",
+            "cCheck": "আমি উপরের সব শর্ত পড়েছি এবং সম্মত আছি (I Agree)।",
+            "cBtn": "আমি সম্মত — এগিয়ে যান",
+            "tTab": "⚖️ শর্তাবলী ও ডিসক্লেইমার",
+            "pTab": "🔒 গোপনীয়তা নীতি",
+            "termsHtml": "<div><h4>১. শুধুমাত্র তথ্যের জন্য (Informational Purpose Only)</h4><p>কৃষি মিত্র লাইভ (Krishi Mitra Live) শুধুমাত্র কৃষকদের সুবিধা ও প্রাথমিক নির্দেশনার জন্য তৈরি। এখানে প্রদত্ত কোনো তথ্যের ১০০% নির্ভুলতার নিশ্চয়তা নেই।</p></div><div><h4>২. ফসল ডাক্তার ও সার পরামর্শ</h4><ul><li>ফটো স্ক্যানার (AI/অফলাইন) ও সার ক্যালকুলেটর কেবল প্রাথমিক ধারণা দেয়।</li><li>জমিতে কোনো কীটনাশক, ছত্রাকনাশক বা সার প্রয়োগের আগে নিকটস্থ <strong>কৃষি বিজ্ঞান কেন্দ্র (KVK)</strong> বা অভিজ্ঞ কৃষি বিশেষজ্ঞের পরামর্শ নিন।</li></ul></div><div><h4>৩. মান্ডি দাম, আবহাওয়া ও সরকারি প্রকল্প</h4><ul><li>মান্ডির দাম সরকারি ওপেন ডেটা (data.gov.in / AGMARKNET) থেকে নেওয়া হয়। ফসল কেনা-বেচার আগে স্থানীয় APMC মান্ডিতে আসল দাম নিশ্চিত করে নিন।</li><li>আবহাওয়ার পূর্বাভাস থার্ড-পার্টি API (Open-Meteo)-এর ওপর ভিত্তি করে এবং প্রকল্পের তথ্য শুধু রেফারেন্সের জন্য; আবেদনের আগে সরকারি পোর্টাল দেখুন।</li></ul></div><div><h4>৪. দায়বদ্ধতার সীমা (No Liability)</h4><p>এই অ্যাপের তথ্যে কোনো ভুল, বিলম্ব বা এর ব্যবহারের ফলে ফসল, জমি বা আর্থিক ক্ষতির জন্য অ্যাপ বা ডেভেলপার কোনোভাবেই আইনগতভাবে দায়ী থাকবে না।</p></div>",
+            "privacyHtml": "<div><h4>১. ব্যক্তিগত তথ্যের নিরাপত্তা</h4><p>কৃষি মিত্র লাইভ আপনার কোনো ব্যক্তিগত তথ্য (নাম, ফোন নম্বর, ছবি) আমাদের সার্ভারে সংরক্ষণ করে না। আপনার সেটিংস ও অ্যালার্ট শুধু আপনার ফোনের ব্রাউজারে (Local Storage) থাকে।</p></div><div><h4>২. লোকেশন (GPS) ও ক্যামেরা</h4><p>কাছের মান্ডি খুঁজতে GPS এবং পাতা পরীক্ষা করতে ক্যামেরার অনুমতি সম্পূর্ণ ঐচ্ছিক।</p></div><div><h4>৩. থার্ড-পার্টি সেবা ও বিজ্ঞাপন</h4><p>লাইভ দামের জন্য data.gov.in, আবহাওয়ার জন্য Open-Meteo এবং AI পরীক্ষার জন্য Google Gemini API ব্যবহার করা হয়। ভবিষ্যতে অ্যাপে Google AdSense বা স্থানীয় বিজ্ঞাপন থাকতে পারে।</p></div>"
+      },
+      "ta": {
+            "footTerms": "விதிமுறைகள் & பொறுப்புத்துறப்பு",
+            "footPrivacy": "தனியுரிமைக் கொள்கை",
+            "footNote": "இந்தச் செயலி முதற்கட்ட தகவலுக்கு மட்டுமே. விவசாயம் அல்லது விற்பனை முடிவுக்கு முன் APMC / வேளாண் நிபுணரிடம் சரிபார்க்கவும்.",
+            "cTitle": "⚖️ முக்கிய அறிவிப்பு (Disclaimer)",
+            "cCheck": "மேற்கண்ட அனைத்து விதிமுறைகளையும் படித்து ஒப்புக்கொள்கிறேன் (I Agree).",
+            "cBtn": "ஒப்புக்கொள்கிறேன் — தொடரவும்",
+            "tTab": "⚖️ விதிமுறைகள் & மறுப்பு",
+            "pTab": "🔒 தனியுரிமைக் கொள்கை",
+            "termsHtml": "<div><h4>1. தகவல் நோக்கத்திற்காக மட்டுமே (Informational Purpose Only)</h4><p>கிருஷி மித்ரா லைவ் (Krishi Mitra Live) விவசாயிகளின் வசதிக்கும் முதற்கட்ட வழிகாட்டுதலுக்கும் மட்டுமே உருவாக்கப்பட்டது. இங்கு வழங்கப்படும் எந்த தகவலுக்கும் 100% துல்லிய உத்தரவாதம் இல்லை.</p></div><div><h4>2. பயிர் மருத்துவர் & உர ஆலோசனை</h4><ul><li>புகைப்பட ஸ்கேனர் (AI/ஆஃப்லைன்) மற்றும் உரக் கணக்கீட்டாளர் முதற்கட்ட மதிப்பீட்டை மட்டுமே வழங்கும்.</li><li>வயலில் எந்தப் பூச்சிக்கொல்லி, பூஞ்சாணக்கொல்லி அல்லது உரத்தைப் பயன்படுத்துவதற்கு முன்பும் அருகிலுள்ள <strong>வேளாண் அறிவியல் மையம் (KVK)</strong> அல்லது வேளாண் நிபுணரைக் கலந்தாலோசிக்கவும்.</li></ul></div><div><h4>3. மண்டி விலை, வானிலை & அரசுத் திட்டங்கள்</h4><ul><li>மண்டி விலைகள் அரசு திறந்தநிலை தரவுத்தளத்திலிருந்து (data.gov.in / AGMARKNET) பெறப்படுகின்றன. விற்பனைக்கு முன் உள்ளூர் APMC சந்தையில் நேரடி விலையை உறுதிப்படுத்தவும்.</li><li>வானிலை முன்னறிவிப்பு Open-Meteo API அடிப்படையிலானது; திட்ட விவரங்கள் தகவலுக்காக மட்டுமே. விண்ணப்பிக்கும் முன் அதிகாரப்பூர்வ அரசுத் தளத்தைப் பார்க்கவும்.</li></ul></div><div><h4>4. பொறுப்பு வரம்பு (No Liability)</h4><p>இந்தச் செயலியின் தரவில் ஏற்படும் பிழை, தாமதம் அல்லது அதனைப் பயன்படுத்துவதால் ஏற்படும் பயிர், நிலம் அல்லது நிதி இழப்புக்கு செயலி அல்லது அதன் உருவாக்குநர் சட்டப்படி பொறுப்பேற்க மாட்டார்கள்.</p></div>",
+            "privacyHtml": "<div><h4>1. தனிப்பட்ட தரவு பாதுகாப்பு</h4><p>கிருஷி மித்ரா லைவ் உங்கள் பெயர், தொலைபேசி எண் அல்லது புகைப்படங்களை எங்கள் சேவையகத்தில் சேமிப்பதில்லை. உங்கள் அமைப்புகளும் எச்சரிக்கைகளும் உங்கள் சாதனத்தின் உலாவியில் (Local Storage) மட்டுமே இருக்கும்.</p></div><div><h4>2. இருப்பிடம் (GPS) & கேமரா</h4><p>அருகிலுள்ள மண்டியைக் கண்டறிய GPS மற்றும் இலை ஆய்வுக்கு கேமரா அனுமதி முற்றிலும் விருப்பத்திற்குரியது.</p></div><div><h4>3. மூன்றாம் தரப்பு சேவைகள் & விளம்பரங்கள்</h4><p>நேரடி விலைக்கு data.gov.in, வானிலைக்கு Open-Meteo மற்றும் AI ஆய்வுக்கு Google Gemini API பயன்படுத்தப்படுகிறது. எதிர்காலத்தில் Google AdSense அல்லது உள்ளூர் விளம்பரங்கள் செயலியில் தோன்றலாம்.</p></div>"
+      },
+      "te": {
+            "footTerms": "నియమాలు & డిస్క్లైమర్",
+            "footPrivacy": "గోప్యతా విధానం",
+            "footNote": "ఈ యాప్ కేవలం ప్రాథమిక సమాచారం కోసం మాత్రమే. వ్యవసాయం లేదా అమ్మకపు నిర్ణయానికి ముందు APMC / వ్యవసాయ నిపుణులను సంప్రదించండి.",
+            "cTitle": "⚖️ ముఖ్యమైన గమనిక (Disclaimer)",
+            "cCheck": "పై నియమాలను చదివి నేను అంగీకరిస్తున్నాను (I Agree).",
+            "cBtn": "నేను అంగీకరిస్తున్నాను — కొనసాగండి",
+            "tTab": "⚖️ నియమాలు & డిస్క్లైమర్",
+            "pTab": "🔒 గోప్యతా విధానం",
+            "termsHtml": "<div><h4>1. కేవలం సమాచారం కోసం మాత్రమే (Informational Purpose Only)</h4><p>కృషి మిత్ర లైవ్ (Krishi Mitra Live) కేవలం రైతుల సౌకర్యం మరియు ప్రాథమిక మార్గదర్శనం కోసం రూపొందించబడింది. ఇందులోని ఏ సమాచారానికైనా 100% ఖచ్చితత్వ హామీ లేదు.</p></div><div><h4>2. పంట డాక్టర్ & ఎరువుల సలహా</h4><ul><li>ఫోటో స్కానర్ (AI/ఆఫ్‌లైన్) మరియు ఎరువుల కాలిక్యులేటర్ కేవలం ప్రాథమిక అంచనాలను మాత్రమే ఇస్తాయి.</li><li>పొలంలో ఎలాంటి పురుగుమందు, శిలీంద్రనాశిని లేదా ఎరువు వాడే ముందు సమీపంలోని <strong>కృషి విజ్ఞాన కేంద్రం (KVK)</strong> లేదా వ్యవసాయ నిపుణులను సంప్రదించండి.</li></ul></div><div><h4>3. మండి ధరలు, వాతావరణం & ప్రభుత్వ పథకాలు</h4><ul><li>మండి ధరలు ప్రభుత్వ ఓపెన్ డేటా (data.gov.in / AGMARKNET) నుండి తీసుకోబడతాయి. అమ్మకం లేదా కొనుగోలుకు ముందు మీ స్థానిక APMC మార్కెట్‌లో అసలు ధరలను నిర్ధారించుకోండి.</li><li>వాతావరణ అంచనాలు Open-Meteo API పై ఆధారపడతాయి మరియు పథకాల వివరాలు సూచన కోసం మాత్రమే; దరఖాస్తుకు ముందు అధికారిక పోర్టల్ తనిఖీ చేయండి.</li></ul></div><div><h4>4. బాధ్యత పరిమితి (No Liability)</h4><p>ఈ యాప్‌లోని డేటాలో ఏవైనా లోపాలు, ఆలస్యం లేదా దాని వినియోగం వల్ల కలిగే పంట, భూమి లేదా ఆర్థిక నష్టానికి యాప్ లేదా డెవలపర్ చట్టపరంగా బాధ్యులు కారు.</p></div>",
+            "privacyHtml": "<div><h4>1. వ్యక్తిగత డేటా భద్రత</h4><p>కృషి మిత్ర లైవ్ మీ పేరు, ఫోన్ నంబర్ లేదా ఫోటోలను మా సర్వర్‌లో సేవ్ చేయదు. మీ సెట్టింగ్‌లు మరియు అలర్ట్‌లు మీ ఫోన్ బ్రౌజర్‌లో (Local Storage) మాత్రమే ఉంటాయి.</p></div><div><h4>2. లొకేషన్ (GPS) & కెమెరా</h4><p>సమీప మండిని కనుగొనడానికి GPS మరియు ఆకు పరిశీలన కోసం కెమెరా అనుమతి పూర్తిగా ఐచ్ఛికం.</p></div><div><h4>3. థర్డ్-పార్టీ సేవలు & ప్రకటనలు</h4><p>లైవ్ ధరల కోసం data.gov.in, వాతావరణానికి Open-Meteo మరియు AI తనిఖీ కోసం Google Gemini API ఉపయోగించబడుతుంది. భవిష్యత్తులో యాప్‌లో Google AdSense లేదా స్థానిక ప్రకటనలు కనిపించవచ్చు.</p></div>"
+      },
+      "kn": {
+            "footTerms": "ನಿಯಮಗಳು & ಹಕ್ಕುತ್ಯಾಗ",
+            "footPrivacy": "ಗೌಪ್ಯತಾ ನೀತಿ",
+            "footNote": "ಈ ಆ್ಯಪ್ ಪ್ರಾಥಮಿಕ ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ. ಕೃಷಿ ಅಥವಾ ಮಾರಾಟದ ನಿರ್ಧಾರಕ್ಕೆ ಮುನ್ನ APMC / ಕೃಷಿ ತಜ್ಞರೊಂದಿಗೆ ದೃಢೀಕರಿಸಿ.",
+            "cTitle": "⚖️ ಪ್ರಮುಖ ಸೂಚನೆ (Disclaimer)",
+            "cCheck": "ಮೇಲಿನ ಎಲ್ಲಾ ನಿಯಮಗಳನ್ನು ಓದಿ ನಾನು ಒಪ್ಪಿಕೊಳ್ಳುತ್ತೇನೆ (I Agree).",
+            "cBtn": "ನಾನು ಒಪ್ಪುತ್ತೇನೆ — ಮುಂದುವರಿಯಿರಿ",
+            "tTab": "⚖️ ನಿಯಮಗಳು & ಹಕ್ಕುತ್ಯಾಗ",
+            "pTab": "🔒 ಗೌಪ್ಯತಾ ನೀತಿ",
+            "termsHtml": "<div><h4>1. ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ (Informational Purpose Only)</h4><p>ಕೃಷಿ ಮಿತ್ರ ಲೈವ್ (Krishi Mitra Live) ರೈತರ ಅನುಕೂಲ ಮತ್ತು ಪ್ರಾಥಮಿಕ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ಮಾತ್ರ ನೀಡಲಾಗಿದೆ. ಇಲ್ಲಿರುವ ಯಾವುದೇ ಮಾಹಿತಿಯ 100% ನಿಖರತೆಗೆ ಖಾತ್ರಿ ಇಲ್ಲ.</p></div><div><h4>2. ಬೆಳೆ ಡಾಕ್ಟರ್ & ಗೊಬ್ಬರ ಸಲಹೆ</h4><ul><li>ಫೋಟೋ ಸ್ಕ್ಯಾನರ್ (AI/ಆಫ್‌ಲೈನ್) ಮತ್ತು ಗೊಬ್ಬರ ಕ್ಯಾಲ್ಕುಲೇಟರ್ ಪ್ರಾಥಮಿಕ ಅಂದಾಜನ್ನು ಮಾತ್ರ ನೀಡುತ್ತವೆ.</li><li>ಹೊಲದಲ್ಲಿ ಯಾವುದೇ ಕೀಟನಾಶಕ, ಶಿಲೀಂಧ್ರನಾಶಕ ಅಥವಾ ಗೊಬ್ಬರ ಬಳಸುವ ಮುನ್ನ ಹತ್ತಿರದ <strong>ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ (KVK)</strong> ಅಥವಾ ಕೃಷಿ ತಜ್ಞರ ಸಲಹೆ ಪಡೆಯಿರಿ.</li></ul></div><div><h4>3. ಮಂಡಿ ದರ, ಹವಾಮಾನ & ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು</h4><ul><li>ಮಂಡಿ ದರಗಳನ್ನು ಸರ್ಕಾರಿ ಓಪನ್ ಡೇಟಾ (data.gov.in / AGMARKNET) ಇಂದ ಪಡೆಯಲಾಗುತ್ತದೆ. ಮಾರಾಟಕ್ಕೆ ಮುನ್ನ ಸ್ಥಳೀಯ APMC ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ನಿಜವಾದ ದರವನ್ನು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</li><li>ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ Open-Meteo API ಆಧಾರಿತವಾಗಿದೆ ಮತ್ತು ಯೋಜನೆಗಳ ವಿವರಗಳು ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ; ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮುನ್ನ ಅಧಿಕೃತ ಪೋರ್ಟಲ್ ಪರಿಶೀಲಿಸಿ.</li></ul></div><div><h4>4. ಹೊಣೆಗಾರಿಕೆಯ ಮಿತಿ (No Liability)</h4><p>ಈ ಆ್ಯಪ್ ಡೇಟಾದಲ್ಲಿನ ಯಾವುದೇ ದೋಷ, ವಿಳಂಬ ಅಥವಾ ಬಳಕೆಯಿಂದ ಉಂಟಾಗುವ ಬೆಳೆ, ಭೂಮಿ ಅಥವಾ ಆರ್ಥಿಕ ನಷ್ಟಕ್ಕೆ ಆ್ಯಪ್ ಅಥವಾ ಡೆವಲಪರ್ ಕಾನೂನುಬದ್ಧವಾಗಿ ಜವಾಬ್ದಾರರಾಗಿರುವುದಿಲ್ಲ.</p></div>",
+            "privacyHtml": "<div><h4>1. ವೈಯಕ್ತಿಕ ಡೇಟಾ ಸುರಕ್ಷತೆ</h4><p>ಕೃಷಿ ಮಿತ್ರ ಲೈವ್ ನಿಮ್ಮ ಹೆಸರು, ಫೋನ್ ಸಂಖ್ಯೆ ಅಥವಾ ಫೋಟೋಗಳನ್ನು ನಮ್ಮ ಸರ್ವರ್‌ನಲ್ಲಿ ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ. ನಿಮ್ಮ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಮತ್ತು ಅಲರ್ಟ್‌ಗಳು ನಿಮ್ಮ ಸಾಧನದ ಬ್ರೌಸರ್‌ನಲ್ಲಿ (Local Storage) ಮಾತ್ರ ಇರುತ್ತವೆ.</p></div><div><h4>2. ಲೊಕೇಶನ್ (GPS) & ಕ್ಯಾಮೆರಾ</h4><p>ಹತ್ತಿರದ ಮಂಡಿ ಹುಡುಕಲು GPS ಮತ್ತು ಎಲೆ ಪರಿಶೀಲನೆಗೆ ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ಸಂಪೂರ್ಣವಾಗಿ ಐಚ್ಛಿಕವಾಗಿದೆ.</p></div><div><h4>3. ಥರ್ಡ್-ಪಾರ್ಟಿ ಸೇವೆಗಳು & ಜಾಹೀರಾತುಗಳು</h4><p>ಲೈವ್ ದರಕ್ಕೆ data.gov.in, ಹವಾಮಾನಕ್ಕೆ Open-Meteo ಮತ್ತು AI ಪರೀಕ್ಷೆಗೆ Google Gemini API ಬಳಸಲಾಗುತ್ತದೆ. ಭವಿಷ್ಯದಲ್ಲಿ Google AdSense ಅಥವಾ ಸ್ಥಳೀಯ ಜಾಹೀರಾತುಗಳು ಕಾಣಿಸಬಹುದು.</p></div>"
+      },
+      "ml": {
+            "footTerms": "നിബന്ധനകളും ഡിസ്ക്ലൈമറും",
+            "footPrivacy": "സ്വകാര്യതാ നയം",
+            "footNote": "ഈ ആപ്പ് പ്രാഥമിക വിവരങ്ങൾക്ക് മാത്രമാണ്. കൃഷി അല്ലെങ്കിൽ വിൽപ്പന തീരുമാനത്തിന് മുമ്പ് APMC / കാർഷിക വിദഗ്ദ്ധരുമായി ഉറപ്പുവരുത്തുക.",
+            "cTitle": "⚖️ പ്രധാന അറിയിപ്പ് (Disclaimer)",
+            "cCheck": "മുകളിലുള്ള എല്ലാ നിബന്ധനകളും ഞാൻ വായിച്ച് സമ്മതിക്കുന്നു (I Agree).",
+            "cBtn": "ഞാൻ സമ്മതിക്കുന്നു — തുടരുക",
+            "tTab": "⚖️ നിബന്ധനകളും ഡിസ്ക്ലൈമറും",
+            "pTab": "🔒 സ്വകാര്യതാ നയം",
+            "termsHtml": "<div><h4>1. വിവരങ്ങൾക്ക് മാത്രമായി (Informational Purpose Only)</h4><p>കൃഷി മിത്ര ലൈവ് (Krishi Mitra Live) കർഷകരുടെ സൗകര്യത്തിനും പ്രാഥമിക മാർഗ്ഗനിർദ്ദേശത്തിനും വേണ്ടി മാത്രമുള്ളതാണ്. ഇവിടെ നൽകുന്ന വിവരങ്ങൾക്ക് 100% കൃത്യത ഉറപ്പില്ല.</p></div><div><h4>2. വിള ഡോക്ടർ & വളം നിർദ്ദേശം</h4><ul><li>ഫോട്ടോ സ്കാനർ (AI/ഓഫ്‌ലൈൻ) ഉം വളം കാൽക്കുലേറ്ററും പ്രാഥമിക അനുമാനം മാത്രമേ നൽകുന്നുള്ളൂ.</li><li>ഏതെങ്കിലും കീടനാശിനി, കുമിൾനാശിനി അല്ലെങ്കിൽ വളം ഉപയോഗിക്കുന്നതിന് മുമ്പ് അടുത്തുള്ള <strong>കൃഷി വിജ്ഞാന കേന്ദ്രം (KVK)</strong> അല്ലെങ്കിൽ കാർഷിക വിദഗ്ദ്ധന്റെ ഉപദേശം തേടുക.</li></ul></div><div><h4>3. മണ്ടി വില, കാലാവസ്ഥ & സർക്കാർ പദ്ധതികൾ</h4><ul><li>മണ്ടി വിലകൾ സർക്കാർ ഓപ്പൺ ഡാറ്റയിൽ (data.gov.in / AGMARKNET) നിന്നാണ് എടുക്കുന്നത്. വിൽപ്പനയ്ക്ക് മുമ്പ് പ്രാദേശിക APMC മാർക്കറ്റിൽ യഥാർത്ഥ വില ഉറപ്പാക്കുക.</li><li>കാലാവസ്ഥാ പ്രവചനം Open-Meteo API അടിസ്ഥാനമാക്കിയുള്ളതാണ്; പദ്ധതി വിവരങ്ങൾ റഫറൻസിന് മാത്രമാണ്. അപേക്ഷിക്കുന്നതിന് മുമ്പ് ഔദ്യോഗിക പോർട്ടൽ പരിശോധിക്കുക.</li></ul></div><div><h4>4. ഉത്തരവാദിത്ത പരിധി (No Liability)</h4><p>ഈ ആപ്പിലെ ഡാറ്റയിലെ പിശക്, കാലതാമസം അല്ലെങ്കിൽ അതിന്റെ ഉപയോഗം വഴിയുണ്ടാകുന്ന വിള, ഭൂമി അല്ലെങ്കിൽ സാമ്പത്തിക നഷ്ടങ്ങൾക്ക് ആപ്പോ ഡെവലപ്പറോ നിയമപരമായി ഉത്തരവാദിയല്ല.</p></div>",
+            "privacyHtml": "<div><h4>1. വ്യക്തിഗത ഡാറ്റ സുരക്ഷ</h4><p>കൃഷി മിത്ര ലൈവ് നിങ്ങളുടെ പേര്, ഫോൺ നമ്പർ അല്ലെങ്കിൽ ഫോട്ടോകൾ ഞങ്ങളുടെ സെർവറിൽ സൂക്ഷിക്കുന്നില്ല. നിങ്ങളുടെ സെറ്റിംഗുകളും അലേർട്ടുകളും നിങ്ങളുടെ ഫോൺ ബ്രൗസറിൽ (Local Storage) മാത്രമായിരിക്കും.</p></div><div><h4>2. ലൊക്കേഷൻ (GPS) & ക്യാമറ</h4><p>അടുത്തുള്ള മണ്ടി കണ്ടെത്താൻ GPS ഉം ഇല പരിശോധിക്കാൻ ക്യാമറ അനുമതിയും പൂർണ്ണമായും ഐച്ഛികമാണ്.</p></div><div><h4>3. തേർഡ്-പാർട്ടി സേവനങ്ങളും പരസ്യങ്ങളും</h4><p>ലൈവ് വിലയ്ക്ക് data.gov.in, കാലാവസ്ഥയ്ക്ക് Open-Meteo, AI പരിശോധനയ്ക്ക് Google Gemini API എന്നിവ ഉപയോഗിക്കുന്നു. ഭാവിയിൽ Google AdSense അല്ലെങ്കിൽ പ്രാദേശിക പരസ്യങ്ങൾ കാണാം.</p></div>"
+      },
+      "or": {
+            "footTerms": "ନିୟମାବଳୀ ଓ ଡିସକ୍ଲେମର",
+            "footPrivacy": "ଗୋପନୀୟତା ନୀତି",
+            "footNote": "ଏହି ଆପ୍ କେବଳ ପ୍ରାଥମିକ ସୂଚନା ପାଇଁ। ଚାଷ କିମ୍ବା ବିକ୍ରୟ ନିଷ୍ପତ୍ତି ପୂର୍ବରୁ APMC / କୃଷି ବିଶେଷଜ୍ଞଙ୍କ ସହ ଯାଞ୍ଚ କରନ୍ତୁ।",
+            "cTitle": "⚖️ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ ସୂଚନା (Disclaimer)",
+            "cCheck": "ମୁଁ ଉପରୋକ୍ତ ସମସ୍ତ ସର୍ତ୍ତ ପଢ଼ିଛି ଏବଂ ସହମତ ଅଟେ (I Agree)।",
+            "cBtn": "ମୁଁ ସହମତ — ଆଗକୁ ବଢ଼ନ୍ତୁ",
+            "tTab": "⚖️ ନିୟମାବଳୀ ଓ ଡିସକ୍ଲେମର",
+            "pTab": "🔒 ଗୋପନୀୟତା ନୀତି",
+            "termsHtml": "<div><h4>୧. କେବଳ ସୂଚନା ପାଇଁ (Informational Purpose Only)</h4><p>କୃଷି ମିତ୍ର ଲାଇଭ୍ (Krishi Mitra Live) କେବଳ କୃଷକଙ୍କ ସୁବିଧା ଓ ପ୍ରାଥମିକ ମାର୍ଗଦର୍ଶନ ପାଇଁ ତିଆରି କରାଯାଇଛି। ଏଠାରେ ଦିଆଯାଇଥିବା କୌଣସି ତଥ୍ୟର ୧୦୦% ସଠିକତା ଗ୍ୟାରେଣ୍ଟି ନାହିଁ।</p></div><div><h4>୨. ଫସଲ ଡାକ୍ତର ଓ ସାର ପରାମର୍ଶ</h4><ul><li>ଫଟୋ ସ୍କାନର (AI/ଅଫଲାଇନ୍) ଓ ସାର କ୍ୟାଲକୁଲେଟର କେବଳ ପ୍ରାଥମିକ ଅନୁମାନ ଦିଏ।</li><li>ଜମିରେ କୌଣସି କୀଟନାଶକ, ଫିମ୍ପିନାଶକ କିମ୍ବା ସାର ଦେବା ପୂର୍ବରୁ ନିକଟସ୍ଥ <strong>କୃଷି ବିଜ୍ଞାନ କେନ୍ଦ୍ର (KVK)</strong> କିମ୍ବା କୃଷି ବିଶେଷଜ୍ଞଙ୍କ ପରାମର୍ଶ ନିଅନ୍ତୁ।</li></ul></div><div><h4>୩. ମଣ୍ଡି ଦର, ପାଣିପାଗ ଓ ସରକାରୀ ଯୋଜନା</h4><ul><li>ମଣ୍ଡି ଦର ସରକାରୀ ଓପନ ଡାଟା (data.gov.in / AGMARKNET) ରୁ ନିଆଯାଏ। ବିକ୍ରି ପୂର୍ବରୁ ସ୍ଥାନୀୟ APMC ମଣ୍ଡିରେ ଅସଲ ଦର ନିଶ୍ଚିତ କରନ୍ତୁ।</li><li>ପାଣିପାଗ ପୂର୍ବାନୁମାନ Open-Meteo API ଉପରେ ଆଧାରିତ ଓ ଯୋଜନା ତଥ୍ୟ କେବଳ ସନ୍ଦର୍ଭ ପାଇଁ; ଆବେଦନ ପୂର୍ବରୁ ସରକାରୀ ପୋର୍ଟାଲ ଦେଖନ୍ତୁ।</li></ul></div><div><h4>୪. ଦାୟିତ୍ୱର ସୀମା (No Liability)</h4><p>ଏହି ଆପ୍ ତଥ୍ୟରେ କୌଣସି ତ୍ରୁଟି, ବିଳମ୍ବ କିମ୍ବା ଏହାର ବ୍ୟବହାର ଯୋଗୁଁ ଫସଲ, ଜମି ବା ଆର୍ଥିକ କ୍ଷତି ପାଇଁ ଆପ୍ କିମ୍ବା ଡେଭଲପର ଆଇନଗତ ଭାବେ ଦାୟୀ ହେବେ ନାହିଁ।</p></div>",
+            "privacyHtml": "<div><h4>୧. ବ୍ୟକ୍ତିଗତ ଡାଟା ସୁରକ୍ଷା</h4><p>କୃଷି ମିତ୍ର ଲାଇଭ୍ ଆପଣଙ୍କ ନାମ, ଫୋନ ନମ୍ବର କିମ୍ବା ଫଟୋ ଆମ ସର୍ଭରରେ ସେଭ୍ କରେ ନାହିଁ। ଆପଣଙ୍କ ସେଟିଂସ୍ ଓ ଆଲର୍ଟ କେବଳ ଆପଣଙ୍କ ଫୋନ୍ ବ୍ରାଉଜର (Local Storage) ରେ ରହେ।</p></div><div><h4>୨. ଲୋକେସନ୍ (GPS) ଓ କ୍ୟାମେରା</h4><p>ନିକଟତମ ମଣ୍ଡି ଖୋଜିବା ପାଇଁ GPS ଏବଂ ପତ୍ର ଯାଞ୍ଚ ପାଇଁ କ୍ୟାମେରା ଅନୁମତି ସମ୍ପୂର୍ଣ୍ଣ ଇଚ୍ଛାଧୀନ।</p></div><div><h4>୩. ଥାର୍ଡ-ପାର୍ଟି ସେବା ଓ ବିଜ୍ଞାପନ</h4><p>ଲାଇଭ୍ ଦର ପାଇଁ data.gov.in, ପାଣିପାଗ ପାଇଁ Open-Meteo ଏବଂ AI ଯାଞ୍ଚ ପାଇଁ Google Gemini API ବ୍ୟବହୃତ ହୁଏ। ଭବିଷ୍ୟତରେ Google AdSense ବା ସ୍ଥାନୀୟ ବିଜ୍ଞାପନ ଦେଖାଯାଇପାରେ।</p></div>"
+      },
+      "as": {
+            "footTerms": "নিয়ম আৰু ডিছক্লেইমাৰ",
+            "footPrivacy": "গোপনীয়তা নীতি",
+            "footNote": "এই এপটো কেৱল প্ৰাথমিক তথ্যৰ বাবে। খেতি বা বিক্ৰীৰ সিদ্ধান্তৰ আগতে APMC / কৃষি বিশেষজ্ঞৰ লগত নিশ্চিত কৰক।",
+            "cTitle": "⚖️ গুৰুত্বপূৰ্ণ জাননী (Disclaimer)",
+            "cCheck": "মই ওপৰৰ সকলো চৰ্ত পঢ়িছো আৰু সন্মত হৈছো (I Agree)।",
+            "cBtn": "মই সন্মত — আগবাঢ়ক",
+            "tTab": "⚖️ নিয়ম আৰু ডিছক্লেইমাৰ",
+            "pTab": "🔒 গোপনীয়তা নীতি",
+            "termsHtml": "<div><h4>১. কেৱল তথ্যৰ বাবে (Informational Purpose Only)</h4><p>কৃষি মিত্ৰ লাইভ (Krishi Mitra Live) কেৱল কৃষকৰ সুবিধা আৰু প্ৰাথমিক নিৰ্দেশনাৰ বাবে নিৰ্মিত। ইয়াত দিয়া কোনো তথ্যৰ ১০০% সঠিকতাৰ নিশ্চয়তা নাই।</p></div><div><h4>২. শস্য ডাক্তৰ আৰু সাৰ পৰামৰ্শ</h4><ul><li>ফটো স্কেনাৰ (AI/অফলাইন) আৰু সাৰ কেলকুলেটৰে কেৱল প্ৰাথমিক অনুমান দিয়ে।</li><li>পথাৰত কোনো কীটনাশক, ভেঁকুৰনাশক বা সাৰ প্ৰয়োগ কৰাৰ আগতে ওচৰৰ <strong>কৃষি বিজ্ঞান কেন্দ্ৰ (KVK)</strong> বা কৃষি বিশেষজ্ঞৰ পৰামৰ্শ লওক।</li></ul></div><div><h4>৩. মণ্ডী দৰ, বতৰ আৰু চৰকাৰী আঁচনি</h4><ul><li>মণ্ডীৰ দৰ চৰকাৰী অপেন ডাটা (data.gov.in / AGMARKNET) ৰ পৰা লোৱা হয়। বিক্ৰীৰ আগতে স্থানীয় APMC বজাৰত আচল দৰ নিশ্চিত কৰক।</li><li>বতৰৰ আগজাননী Open-Meteo API-ৰ ওপৰত আধাৰিত আৰু আঁচনিৰ তথ্য কেৱল সূচনাৰ বাবে; আবেদনৰ আগতে চৰকাৰী পৰ্টেল চাওক।</li></ul></div><div><h4>৪. দায়বদ্ধতাৰ সীমা (No Liability)</h4><p>এই এপৰ তথ্যত কোনো ভুল, পলম বা ইয়াৰ ব্যৱহাৰৰ ফলত শস্য, মাটি বা আৰ্থিক লোকচান হ'লে এপ বা ডেভেলপাৰ আইনগতভাৱে দায়ী নহয়।</p></div>",
+            "privacyHtml": "<div><h4>১. ব্যক্তিগত ডাটাৰ সুৰক্ষা</h4><p>কৃষি মিত্ৰ লাইভে আপোনাৰ নাম, ফোন নম্বৰ বা ফটো আমাৰ চাৰ্ভাৰত ছেভ নকৰে। আপোনাৰ ছেটিংছ আৰু সতৰ্কতাসমূহ কেৱল আপোনাৰ ফোনৰ ব্ৰাউজাৰত (Local Storage) থাকে।</p></div><div><h4>২. লোকেচন (GPS) আৰু কেমেৰা</h4><p>ওচৰৰ মণ্ডী বিচাৰিবলৈ GPS আৰু পাত পৰীক্ষা কৰিবলৈ কেমেৰাৰ অনুমতি সম্পূৰ্ণ ঐচ্ছিক।</p></div><div><h4>৩. থাৰ্ড-পাৰ্টি সেৱা আৰু বিজ্ঞাপন</h4><p>লাইভ দৰৰ বাবে data.gov.in, বতৰৰ বাবে Open-Meteo আৰু AI পৰীক্ষাৰ বাবে Google Gemini API ব্যৱহাৰ কৰা হয়। ভৱিষ্যতে Google AdSense বা স্থানীয় বিজ্ঞাপন দেখা যাব পাৰে।</p></div>"
+      },
+      "ur": {
+            "footTerms": "شرائط اور ڈسکلیمر",
+            "footPrivacy": "پرائیویسی پالیسی",
+            "footNote": "یہ ایپ صرف ابتدائی معلومات کے لیے ہے۔ کھیتی یا فروخت کے فیصلے سے پہلے APMC / زرعی ماہر سے تصدیق کریں۔",
+            "cTitle": "⚖️ اہم اطلاع (Disclaimer)",
+            "cCheck": "میں نے اوپر دی گئی تمام شرائط پڑھ لی ہیں اور متفق ہوں (I Agree)۔",
+            "cBtn": "میں متفق ہوں — آگے بڑھیں",
+            "tTab": "⚖️ شرائط و ڈسکلیمر",
+            "pTab": "🔒 پرائیویسی پالیسی",
+            "termsHtml": "<div><h4>1. صرف معلومات کے لیے (Informational Purpose Only)</h4><p>کرشی مترا لائیو (Krishi Mitra Live) صرف کسانوں کی سہولت اور ابتدائی رہنمائی کے لیے بنایا گیا ہے، اور یہاں دی گئی کسی بھی معلومات کے 100% درست ہونے کی کوئی گارنٹی نہیں ہے۔</p></div><div><h4>2. فصل ڈاکٹر اور کھاد مشورہ</h4><ul><li>فوٹو اسکینر (AI/آف لائن) اور کھاد کیلکولیٹر صرف ابتدائی اندازہ دیتے ہیں۔</li><li>کھیت میں کوئی بھی کیڑے مار دوا، پھپھوندی کش دوا یا کھاد استعمال کرنے سے پہلے قریبی <strong>کرشی وگیان کیندر (KVK)</strong> یا مستند زرعی ماہر سے ضرور مشورہ کریں۔</li></ul></div><div><h4>3. منڈی ریٹ، موسم اور سرکاری اسکیمیں</h4><ul><li>منڈی کے ریٹ سرکاری اوپن ڈیٹا (data.gov.in / AGMARKNET) سے حاصل کیے جاتے ہیں۔ فصل بیچنے یا خریدنے سے پہلے اپنی قریبی APMC منڈی میں اصل ریٹ کی تصدیق کر لیں۔</li><li>موسم کی پیش گوئی Open-Meteo API پر مبنی ہے اور اسکیموں کی معلومات صرف حوالے کے لیے ہیں؛ درخواست دینے سے پہلے سرکاری پورٹل چیک کریں۔</li></ul></div><div><h4>4. ذمہ داری کی حد (No Liability)</h4><p>اس ایپ کے ڈیٹا میں کسی غلطی، تاخیر یا اس کے استعمال سے فصل، زمین یا مالی نقصان کے لیے ایپ یا اس کا ڈویلپر کسی بھی صورت قانونی طور پر ذمہ دار نہیں ہوگا۔</p></div>",
+            "privacyHtml": "<div><h4>1. ذاتی ڈیٹا کا تحفظ</h4><p>کرشی مترا لائیو آپ کا کوئی ذاتی ڈیٹا (نام، فون نمبر، تصاویر) ہمارے سرور پر محفوظ نہیں کرتا۔ آپ کی سیٹنگز اور الرٹس صرف آپ کے فون کے براؤزر (Local Storage) میں رہتے ہیں۔</p></div><div><h4>2. لوکیشن (GPS) اور کیمرہ</h4><p>قریبی منڈی تلاش کرنے کے لیے GPS اور پتے کی جانچ کے لیے کیمرے کی اجازت مکمل طور پر اختیاری ہے۔</p></div><div><h4>3. تھرڈ پارٹی سروسز اور اشتہارات</h4><p>لائیو ریٹس کے لیے data.gov.in، موسم کے لیے Open-Meteo اور AI جانچ کے لیے Google Gemini API استعمال ہوتی ہے۔ مستقبل میں ایپ میں Google AdSense یا مقامی اشتہارات نظر آ سکتے ہیں۔</p></div>"
+      }
+};
+
+    var legalActiveTab = "terms";
+    function getLegalCopy() {
+      return LEGAL_COPY[state.lang] || LEGAL_COPY.en;
+    }
+    function populateLegalLangSelect(selId) {
+      var sel = $(selId);
+      if (!sel) return;
+      sel.innerHTML = LANGS.map(function (lc) {
+        return '<option value="' + lc + '"' + (lc === state.lang ? " selected" : "") + ">" + escHtml(LMETA[lc].label) + "</option>";
+      }).join("");
+    }
+    function renderLegalUI() {
+      var lc = getLegalCopy();
+      var isRtl = Boolean(LMETA[state.lang] && LMETA[state.lang].rtl);
+      var dirVal = isRtl ? "rtl" : "ltr";
+      if ($("consentModal")) $("consentModal").setAttribute("dir", dirVal);
+      if ($("legalModal")) $("legalModal").setAttribute("dir", dirVal);
+      if ($("lblFootTerms")) $("lblFootTerms").textContent = lc.footTerms;
+      if ($("lblFootPrivacy")) $("lblFootPrivacy").textContent = lc.footPrivacy;
+      if ($("lblFootNote")) $("lblFootNote").textContent = lc.footNote;
+      if ($("consentTitle")) $("consentTitle").textContent = lc.cTitle;
+      if ($("consentBody")) $("consentBody").innerHTML = lc.termsHtml;
+      if ($("lblConsentCheck")) $("lblConsentCheck").textContent = lc.cCheck;
+      if ($("btnConsentAcceptLbl")) $("btnConsentAcceptLbl").textContent = lc.cBtn;
+      if ($("legalModalTitle")) $("legalModalTitle").textContent = legalActiveTab === "privacy" ? lc.pTab : lc.tTab;
+      if ($("btnLegalTabTerms")) {
+        $("btnLegalTabTerms").textContent = lc.tTab;
+        $("btnLegalTabTerms").classList.toggle("active", legalActiveTab === "terms");
+      }
+      if ($("btnLegalTabPrivacy")) {
+        $("btnLegalTabPrivacy").textContent = lc.pTab;
+        $("btnLegalTabPrivacy").classList.toggle("active", legalActiveTab === "privacy");
+      }
+      if ($("legalModalBody")) $("legalModalBody").innerHTML = legalActiveTab === "privacy" ? lc.privacyHtml : lc.termsHtml;
+      populateLegalLangSelect("consentLangSelect");
+      populateLegalLangSelect("legalLangSelect");
+    }
+    function openLegalModal(tab) {
+      legalActiveTab = tab === "privacy" ? "privacy" : "terms";
+      renderLegalUI();
+      if ($("legalModal")) $("legalModal").classList.add("open");
+    }
+    function checkFirstTimeConsent() {
+      var accepted = safeStorage.get("ks_legal_accepted_v1");
+      if (!accepted && $("consentModal")) {
+        renderLegalUI();
+        $("consentModal").classList.add("open");
+      }
     }
 
     /* ================= INIT ================= */
     document.addEventListener("DOMContentLoaded", function () {
       renderAll();
       bindEvents();
+      checkFirstTimeConsent();
       loadWeather();
       syncLiveData(false);
       tickScheduler();
